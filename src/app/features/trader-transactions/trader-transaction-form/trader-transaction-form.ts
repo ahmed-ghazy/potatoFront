@@ -13,6 +13,7 @@ import {
 } from '../../../shared/Models/trader-transactions/trader-transaction.models';
 import { Trader } from '../../../shared/Models/traders/trader.models';
 import { toFullImageUrl } from '../../../core/config/config';
+import { todayLocal, toDateInputValue } from '../../../shared/utils/date.utils';
 
 const WEIGHT_FACTOR = 1.035;
 const KG_PER_TON = 1000;
@@ -34,7 +35,7 @@ interface InvoiceForm {
   items: ItemRow[];
 }
 
-function today(): string { return new Date().toISOString().slice(0, 10); }
+function today(): string { return todayLocal(); }
 
 function emptyItem(): ItemRow {
   return {
@@ -180,7 +181,7 @@ export class TraderTransactionForm implements OnInit {
       items: t.items.length > 0
         ? t.items.map(i => ({
             id: i.id,
-            date: new Date(i.date).toISOString().slice(0, 10),
+            date: toDateInputValue(i.date),
             description: i.description ?? '',
             weight: i.weight,
             price: i.price,

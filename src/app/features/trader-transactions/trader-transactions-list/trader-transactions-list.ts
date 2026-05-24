@@ -4,7 +4,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { TraderTransactionsService } from '../trader-transactions.service';
 import { TraderTransaction } from '../../../shared/Models/trader-transactions/trader-transaction.models';
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../../shared/Models/common/paged-result';
+import { PAGE_SIZE_OPTIONS, initialPageSize } from '../../../shared/Models/common/paged-result';
 
 @Component({
   selector: 'app-trader-transactions-list',
@@ -24,7 +24,7 @@ export class TraderTransactionsList implements OnInit {
   from = signal<string>('');
   to = signal<string>('');
   page = signal<number>(1);
-  pageSize = signal<number>(DEFAULT_PAGE_SIZE);
+  pageSize = signal<number>(initialPageSize());
   loading = signal<boolean>(false);
 
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;

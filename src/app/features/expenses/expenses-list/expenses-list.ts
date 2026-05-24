@@ -3,10 +3,11 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { ExpensesService } from '../expenses.service';
 import { CreateExpenseRequest, Expense } from '../../../shared/Models/expenses/expense.models';
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '../../../shared/Models/common/paged-result';
+import { PAGE_SIZE_OPTIONS, initialPageSize } from '../../../shared/Models/common/paged-result';
+import { todayLocal, toDateInputValue } from '../../../shared/utils/date.utils';
 
 function emptyForm(): CreateExpenseRequest {
-  return { date: new Date().toISOString().slice(0, 10), amount: 0, description: '' };
+  return { date: todayLocal(), amount: 0, description: '' };
 }
 
 @Component({
@@ -28,7 +29,7 @@ export class ExpensesList implements OnInit {
   from = signal<string>('');
   to = signal<string>('');
   page = signal<number>(1);
-  pageSize = signal<number>(DEFAULT_PAGE_SIZE);
+  pageSize = signal<number>(initialPageSize());
   loading = signal<boolean>(false);
 
   readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
@@ -139,7 +140,7 @@ export class ExpensesList implements OnInit {
 
   edit(e: Expense): void {
     this.form.set({
-      date: new Date(e.date).toISOString().slice(0, 10),
+      date: toDateInputValue(e.date),
       amount: e.amount,
       description: e.description,
     });

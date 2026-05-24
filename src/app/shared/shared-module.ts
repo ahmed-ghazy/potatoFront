@@ -13,9 +13,13 @@ import { FormModal } from './components/form-modal/form-modal';
 import { RowActionsMenu } from './components/row-actions-menu/row-actions-menu';
 import { ImageLightbox } from './components/image-lightbox/image-lightbox';
 import { CurrencyEgpPipe } from './pipes/currency-egp.pipe';
+import { ArNumPipe } from './pipes/ar-num.pipe';
+import { ResponsiveTableDirective } from './directives/responsive-table.directive';
+import { ResponsiveItemsTableDirective } from './directives/responsive-items-table.directive';
 
 const COMPONENTS = [Topbar, Footer, ConfirmDeleteModal, FormModal, RowActionsMenu, ImageLightbox];
-const PIPES = [CurrencyEgpPipe];
+const PIPES = [CurrencyEgpPipe, ArNumPipe];
+const DIRECTIVES = [ResponsiveTableDirective, ResponsiveItemsTableDirective];
 const MODULES = [
   CommonModule,
   FormsModule,
@@ -27,8 +31,8 @@ const MODULES = [
 ];
 
 @NgModule({
-  declarations: [...COMPONENTS, ...PIPES],
+  declarations: [...COMPONENTS, ...PIPES, ...DIRECTIVES],
   imports: [...MODULES],
-  exports: [...COMPONENTS, ...PIPES, ...MODULES],
+  exports: [...COMPONENTS, ...PIPES, ...DIRECTIVES, ...MODULES],
 })
 export class SharedModule {}

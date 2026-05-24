@@ -13,6 +13,7 @@ import {
 } from '../../../shared/Models/farmer-transactions/farmer-transaction.models';
 import { Farmer } from '../../../shared/Models/farmers/farmer.models';
 import { toFullImageUrl } from '../../../core/config/config';
+import { todayLocal, toDateInputValue } from '../../../shared/utils/date.utils';
 
 const WEIGHT_FACTOR = 1.035;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -38,7 +39,7 @@ function emptyItem(): ItemRow {
 
 function emptyForm(): InvoiceForm {
   return {
-    date: new Date().toISOString().slice(0, 10),
+    date: todayLocal(),
     farmerId: 0,
     notes: '',
     items: [emptyItem()],
@@ -47,7 +48,7 @@ function emptyForm(): InvoiceForm {
 
 function emptyPaymentForm(): AddPaymentRequest {
   return {
-    date: new Date().toISOString().slice(0, 10),
+    date: todayLocal(),
     amount: 0,
     notes: '',
   };
@@ -163,7 +164,7 @@ export class FarmerTransactionForm implements OnInit {
 
   private applyLoadedToForm(t: FarmerTransaction): void {
     this.form.set({
-      date: new Date(t.date).toISOString().slice(0, 10),
+      date: toDateInputValue(t.date),
       farmerId: t.farmerId,
       notes: t.notes ?? '',
       items: t.items.length > 0

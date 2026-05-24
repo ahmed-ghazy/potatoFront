@@ -77,7 +77,7 @@
       <section class="form-section" *ngIf="!isNew()">
         <header class="form-section__header">
           <i class="bi bi-box-seam"></i>
-          <span>عناصر التلاجة <span class="form-section__hint">({{ items().length }} عنصر)</span></span>
+          <span>عناصر التلاجة <span class="form-section__hint">({{ items().length | arNum }} عنصر)</span></span>
           <button type="button" *ngIf="!showNewItem()" class="btn btn-sm btn-primary ms-auto" (click)="openNewItem()">
             <i class="bi bi-plus-lg"></i> إضافة عنصر
           </button>
@@ -135,9 +135,9 @@
               </thead>
               <tbody>
                 <tr *ngFor="let i of items()">
-                  <td>{{ i.date | date:'yyyy-MM-dd' }}</td>
-                  <td>{{ i.sackCount | number }}</td>
-                  <td>{{ i.weight | number:'1.2-2' }}</td>
+                  <td>{{ i.date | date:'dd-MM-yyyy' | arNum }}</td>
+                  <td>{{ i.sackCount | number | arNum }}</td>
+                  <td>{{ i.weight | number:'1.2-2' | arNum }}</td>
                   <td class="text-start">{{ i.description || '—' }}</td>
                   <td>
                     <button class="btn btn-sm btn-info me-1" (click)="editItem(i)">
@@ -155,8 +155,8 @@
               <tfoot *ngIf="items().length > 0">
                 <tr class="totals-row">
                   <td class="fw-semibold">الإجمالى</td>
-                  <td><strong>{{ totalSackCount() | number }}</strong></td>
-                  <td><strong>{{ totalWeight() | number:'1.2-2' }} كجم</strong></td>
+                  <td><strong>{{ totalSackCount() | number | arNum }}</strong></td>
+                  <td><strong>{{ totalWeight() | number:'1.2-2' | arNum }} كجم</strong></td>
                   <td colspan="2"></td>
                 </tr>
               </tfoot>
@@ -169,7 +169,7 @@
       <section class="form-section" *ngIf="!isNew()">
         <header class="form-section__header">
           <i class="bi bi-cash-coin"></i>
-          <span>مصاريف التلاجة <span class="form-section__hint">({{ expenses().length }} مصروف)</span></span>
+          <span>مصاريف التلاجة <span class="form-section__hint">({{ expenses().length | arNum }} مصروف)</span></span>
           <button type="button" *ngIf="!showNewExpense()" class="btn btn-sm btn-danger ms-auto" (click)="openNewExpense()">
             <i class="bi bi-plus-lg"></i> إضافة مصروف
           </button>
@@ -230,7 +230,7 @@
               </thead>
               <tbody>
                 <tr *ngFor="let e of expenses()">
-                  <td>{{ e.date | date:'yyyy-MM-dd' }}</td>
+                  <td>{{ e.date | date:'dd-MM-yyyy' | arNum }}</td>
                   <td class="fw-semibold">{{ e.description }}</td>
                   <td class="text-muted">{{ e.notes || '—' }}</td>
                   <td class="text-end fw-semibold text-danger">{{ e.amount | egp }}</td>
@@ -270,16 +270,16 @@
 
         <div class="summary-panel__row">
           <span class="summary-panel__label">عدد العناصر</span>
-          <strong class="summary-panel__value">{{ items().length }}</strong>
+          <strong class="summary-panel__value">{{ items().length | arNum }}</strong>
         </div>
         <div class="summary-panel__row">
           <span class="summary-panel__label">إجمالى الشكاير</span>
-          <strong class="summary-panel__value">{{ totalSackCount() | number }}</strong>
+          <strong class="summary-panel__value">{{ totalSackCount() | number | arNum }}</strong>
         </div>
 
         <div class="summary-panel__amount summary-panel__amount--weight">
           <span class="summary-panel__amount-label">إجمالى الوزن</span>
-          <span class="summary-panel__amount-value">{{ totalWeight() | number:'1.2-2' }} <small>كجم</small></span>
+          <span class="summary-panel__amount-value">{{ totalWeight() | number:'1.2-2' | arNum }} <small>كجم</small></span>
         </div>
 
         <div class="summary-panel__amount summary-panel__amount--expenses">

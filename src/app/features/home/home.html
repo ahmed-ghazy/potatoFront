@@ -14,7 +14,7 @@
           <div class="dash-card__meta">
             <span><strong>{{ farmersSummary().remaining | egp }}</strong> متبقى</span>
             <span class="dot">·</span>
-            <span><strong>{{ farmersSummary().count }}</strong> فاتورة</span>
+            <span><strong>{{ farmersSummary().count | arNum }}</strong> فاتورة</span>
           </div>
         </div>   
       </a>   
@@ -29,7 +29,7 @@
           <div class="dash-card__meta">
             <span>عمولة <strong>{{ tradersSummary().totalCommission | egp }}</strong></span>
             <span class="dot">·</span>
-            <span><strong>{{ tradersSummary().count }}</strong> فاتورة</span>
+            <span><strong>{{ tradersSummary().count | arNum }}</strong> فاتورة</span>
           </div>
         </div>
       </a>
@@ -40,11 +40,11 @@
         <div class="dash-card__icon">❄️</div>
         <div class="dash-card__body">
           <div class="dash-card__title">التلاجات</div>
-          <div class="dash-card__value">{{ refrigeratorsSummary().totalWeight | number:'1.0-0' }} <small class="text-muted">كجم</small></div>
+          <div class="dash-card__value">{{ refrigeratorsSummary().totalWeight | number:'1.0-0' | arNum }} <small class="text-muted">كجم</small></div>
           <div class="dash-card__meta">
-            <span><strong>{{ refrigeratorsSummary().count }}</strong> تلاجة</span>
+            <span><strong>{{ refrigeratorsSummary().count | arNum }}</strong> تلاجة</span>
             <span class="dot">·</span>
-            <span><strong>{{ refrigeratorsSummary().totalSackCount | number }}</strong> شيكارة</span>
+            <span><strong>{{ refrigeratorsSummary().totalSackCount | number | arNum }}</strong> شيكارة</span>
           </div>
         </div>
       </a>
@@ -57,7 +57,7 @@
           <div class="dash-card__title">المصاريف</div>
           <div class="dash-card__value">{{ expensesSummary().total | egp }}</div>
           <div class="dash-card__meta">
-            <span><strong>{{ expensesSummary().count }}</strong> مصروف مسجَّل</span>
+            <span><strong>{{ expensesSummary().count | arNum }}</strong> مصروف مسجَّل</span>
             <span class="dot" *ngIf="refrigeratorsSummary().totalExpenses > 0">·</span>
             <span *ngIf="refrigeratorsSummary().totalExpenses > 0">تلاجات <strong>{{ refrigeratorsSummary().totalExpenses | egp }}</strong></span>
           </div>

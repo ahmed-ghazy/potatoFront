@@ -21,7 +21,7 @@
     <div class="col-md-6">
       <div class="stat-card">
         <div class="stat-card__label">عدد المصاريف</div>
-        <div class="stat-card__value">{{ summary().count }}</div>
+        <div class="stat-card__value">{{ summary().count | arNum }}</div>
         <div class="stat-card__icon stat-card__icon--info">📋</div>
       </div>
     </div>
@@ -55,7 +55,7 @@
         </thead>
         <tbody>
           <tr *ngFor="let e of expenses()">
-            <td>{{ e.date | date:'yyyy-MM-dd' }}</td>
+            <td>{{ e.date | date:'dd-MM-yyyy' | arNum }}</td>
             <td><strong>{{ e.amount | egp }}</strong></td>
             <td>{{ e.description }}</td>
             <td>
@@ -80,15 +80,15 @@
     <!-- Pagination footer -->
     <div class="pagination-bar" *ngIf="totalCount() > 0">
       <div class="pagination-bar__info">
-        عرض <strong>{{ pageStart() }}</strong> – <strong>{{ pageEnd() }}</strong>
-        من <strong>{{ totalCount() }}</strong>
+        عرض <strong>{{ pageStart() | arNum }}</strong> – <strong>{{ pageEnd() | arNum }}</strong>
+        من <strong>{{ totalCount() | arNum }}</strong>
       </div>
 
       <div class="pagination-bar__controls">
         <button class="btn btn-sm btn-secondary" [disabled]="page() === 1" (click)="goToPage(page() - 1)">
           <i class="bi bi-chevron-right"></i> السابق
         </button>
-        <span class="page-indicator">صفحة <strong>{{ page() }}</strong> من <strong>{{ totalPages() }}</strong></span>
+        <span class="page-indicator">صفحة <strong>{{ page() | arNum }}</strong> من <strong>{{ totalPages() | arNum }}</strong></span>
         <button class="btn btn-sm btn-secondary" [disabled]="page() === totalPages()" (click)="goToPage(page() + 1)">
           التالى <i class="bi bi-chevron-left"></i>
         </button>
@@ -97,7 +97,7 @@
       <div class="pagination-bar__size">
         <label>عرض</label>
         <select class="form-select form-select-sm" [ngModel]="pageSize()" (ngModelChange)="onPageSizeChange($event)">
-          <option *ngFor="let s of pageSizeOptions" [ngValue]="s">{{ s }}</option>
+          <option *ngFor="let s of pageSizeOptions" [ngValue]="s">{{ s | arNum }}</option>
         </select>
       </div>
     </div>

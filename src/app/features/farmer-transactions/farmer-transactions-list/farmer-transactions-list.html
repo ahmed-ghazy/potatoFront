@@ -35,7 +35,7 @@
     <div class="col-md-3">
       <div class="stat-card">
         <div class="stat-card__label">عدد الفواتير</div>
-        <div class="stat-card__value">{{ summary().count }}</div>
+        <div class="stat-card__value">{{ summary().count | arNum }}</div>
         <div class="stat-card__icon">📋</div>
       </div>
     </div>
@@ -51,14 +51,14 @@
       <div class="weights-section__item">
         <span class="weights-section__label">إجمالى الوزن (فعلى)</span>
         <strong class="weights-section__value">
-          {{ summary().totalWeight | number:'1.2-2' }} <small class="text-muted">كجم</small>
+          {{ summary().totalWeight | number:'1.2-2' | arNum }} <small class="text-muted">كجم</small>
         </strong>
       </div>
       <div class="weights-section__divider"></div>
       <div class="weights-section__item">
         <span class="weights-section__label">إجمالى الوزن الصافى</span>
         <strong class="weights-section__value weights-section__value--accent">
-          {{ summary().totalNetWeight | number:'1.2-2' }} <small class="text-muted">كجم</small>
+          {{ summary().totalNetWeight | number:'1.2-2' | arNum }} <small class="text-muted">كجم</small>
         </strong>
       </div>
     </div>
@@ -104,15 +104,15 @@
         <tbody>
           <tr *ngFor="let t of transactions()" [class.paid-row]="t.isPaid" class="row-clickable"
               (click)="viewDetails(t.id)">
-            <td>{{ t.date | date:'yyyy-MM-dd' }}</td>
+            <td>{{ t.date | date:'dd-MM-yyyy' | arNum }}</td>
             <td class="text-nowrap">
               <div class="fw-semibold">{{ t.farmerName }}</div>
               <small class="text-muted" *ngIf="t.farmerPhoneNumber">
                 <i class="bi bi-telephone"></i> {{ t.farmerPhoneNumber }}
               </small>
             </td>
-            <td><span class="chip">{{ t.items.length }}</span></td>
-            <td>{{ t.totalNetWeight | number:'1.2-2' }}</td>
+            <td><span class="chip">{{ t.items.length | arNum }}</span></td>
+            <td>{{ t.totalNetWeight | number:'1.2-2' | arNum }}</td>
             <td><strong>{{ t.totalAmount | egp }}</strong></td>
             <td class="text-success">{{ t.totalPaid | egp }}</td>
             <td [class.text-danger]="t.remaining > 0">{{ t.remaining | egp }}</td>
@@ -150,15 +150,15 @@
 
     <div class="pagination-bar" *ngIf="totalCount() > 0">
       <div class="pagination-bar__info">
-        عرض <strong>{{ pageStart() }}</strong> – <strong>{{ pageEnd() }}</strong>
-        من <strong>{{ totalCount() }}</strong>
+        عرض <strong>{{ pageStart() | arNum }}</strong> – <strong>{{ pageEnd() | arNum }}</strong>
+        من <strong>{{ totalCount() | arNum }}</strong>
       </div>
 
       <div class="pagination-bar__controls">
         <button class="btn btn-sm btn-secondary" [disabled]="page() === 1" (click)="goToPage(page() - 1)">
           <i class="bi bi-chevron-right"></i> السابق
         </button>
-        <span class="page-indicator">صفحة <strong>{{ page() }}</strong> من <strong>{{ totalPages() }}</strong></span>
+        <span class="page-indicator">صفحة <strong>{{ page() | arNum }}</strong> من <strong>{{ totalPages() | arNum }}</strong></span>
         <button class="btn btn-sm btn-secondary" [disabled]="page() === totalPages()" (click)="goToPage(page() + 1)">
           التالى <i class="bi bi-chevron-left"></i>
         </button>
@@ -167,7 +167,7 @@
       <div class="pagination-bar__size">
         <label>عرض</label>
         <select class="form-select form-select-sm" [ngModel]="pageSize()" (ngModelChange)="onPageSizeChange($event)">
-          <option *ngFor="let s of pageSizeOptions" [ngValue]="s">{{ s }}</option>
+          <option *ngFor="let s of pageSizeOptions" [ngValue]="s">{{ s | arNum }}</option>
         </select>
       </div>
     </div>

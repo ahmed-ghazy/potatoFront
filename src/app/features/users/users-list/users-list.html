@@ -31,7 +31,7 @@
                 {{ roleLabel(u.role) }}
               </span>
             </td>
-            <td>{{ u.createdAt | date:'yyyy-MM-dd' }}</td>
+            <td>{{ u.createdAt | date:'dd-MM-yyyy' | arNum }}</td>
             <td class="text-center">
               <button class="btn btn-sm btn-danger"
                       [disabled]="u.id === currentUserId()"

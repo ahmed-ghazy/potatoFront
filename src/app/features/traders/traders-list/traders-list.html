@@ -35,7 +35,7 @@
         </thead>
         <tbody>
           <tr *ngFor="let t of traders()">
-            <td class="text-muted">{{ t.id }}</td>
+            <td class="text-muted">{{ t.id | arNum }}</td>
             <td class="fw-semibold">{{ t.name }}</td>
             <td>
               <a *ngIf="t.phoneNumber" [href]="'tel:' + t.phoneNumber" class="text-decoration-none">
@@ -43,7 +43,7 @@
               </a>
               <span *ngIf="!t.phoneNumber" class="text-muted">—</span>
             </td>
-            <td>{{ t.createdAt | date:'yyyy-MM-dd' }}</td>
+            <td>{{ t.createdAt | date:'dd-MM-yyyy' | arNum }}</td>
             <td class="text-center">
               <button class="btn btn-sm btn-info me-1" (click)="edit(t)">
                 <i class="bi bi-pencil"></i> تعديل

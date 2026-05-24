@@ -13,7 +13,7 @@
         <p class="text-muted mb-0" *ngIf="loaded() as t">
           {{ t.traderName }}
           <span *ngIf="t.latestItemDate">
-            — من {{ t.earliestItemDate | date:'yyyy-MM-dd' }}<span *ngIf="t.earliestItemDate !== t.latestItemDate"> إلى {{ t.latestItemDate | date:'yyyy-MM-dd' }}</span>
+            — من {{ t.earliestItemDate | date:'dd-MM-yyyy' | arNum }}<span *ngIf="t.earliestItemDate !== t.latestItemDate"> إلى {{ t.latestItemDate | date:'dd-MM-yyyy' | arNum }}</span>
           </span>
           <span class="text-muted" *ngIf="t.traderPhoneNumber"> · <i class="bi bi-telephone"></i> {{ t.traderPhoneNumber }}</span>
         </p>
@@ -97,7 +97,7 @@
         <section class="form-section">
           <header class="form-section__header">
             <i class="bi bi-list-ul"></i>
-            <span>عناصر الفاتورة <span class="form-section__hint">({{ form().items.length }} عنصر)</span></span>
+            <span>عناصر الفاتورة <span class="form-section__hint">({{ form().items.length | arNum }} عنصر)</span></span>
             <button type="button" *ngIf="isEditable()" class="btn btn-sm btn-primary ms-auto" (click)="addItem()">
               <i class="bi bi-plus-lg"></i> إضافة عنصر
             </button>
@@ -165,7 +165,7 @@
                          type="date" class="form-control form-control-sm"
                          [ngModel]="item.date"
                          (ngModelChange)="updateItemField(absIndex, 'date', $event)" />
-                  <ng-template #dateView><span>{{ item.date | date:'yyyy-MM-dd' }}</span></ng-template>
+                  <ng-template #dateView><span>{{ item.date | date:'dd-MM-yyyy' | arNum }}</span></ng-template>
                 </div>
 
                 <!-- Description -->
@@ -186,7 +186,7 @@
                          type="number" class="form-control form-control-sm text-center"
                          [ngModel]="item.weight"
                          (ngModelChange)="updateItemField(absIndex, 'weight', $event)" />
-                  <ng-template #wView><span>{{ item.weight | number:'1.2-2' }}</span></ng-template>
+                  <ng-template #wView><span>{{ item.weight | number:'1.2-2' | arNum }}</span></ng-template>
                 </div>
 
                 <!-- Price -->
@@ -195,7 +195,7 @@
                          type="number" class="form-control form-control-sm text-center"
                          [ngModel]="item.price"
                          (ngModelChange)="updateItemField(absIndex, 'price', $event)" />
-                  <ng-template #pView><span>{{ item.price | number:'1.2-2' }}</span></ng-template>
+                  <ng-template #pView><span>{{ item.price | number:'1.2-2' | arNum }}</span></ng-template>
                 </div>
 
                 <!-- Tare toggle -->
@@ -212,7 +212,7 @@
 
                 <!-- Net -->
                 <div class="items-table__cell items-table__cell--num text-muted">
-                  {{ itemNetWeight(item) | number:'1.2-2' }}
+                  {{ itemNetWeight(item) | number:'1.2-2' | arNum }}
                 </div>
                 <!-- Amount -->
                 <div class="items-table__cell items-table__cell--amount">
@@ -241,7 +241,7 @@
                          (ngModelChange)="updateItemField(absIndex, 'commissionPerTon', $event)" />
                   <ng-template #cptView>
                     <span [class.text-muted]="!item.hasCommission">
-                      {{ item.hasCommission ? (item.commissionPerTon | number:'1.2-2') : '—' }}
+                      {{ (item.hasCommission ? (item.commissionPerTon | number:'1.2-2') : '—') | arNum }}
                     </span>
                   </ng-template>
                 </div>
@@ -275,7 +275,7 @@
                   <i class="bi bi-chevron-right"></i>
                 </button>
                 <span class="items-table__page-indicator">
-                  صفحة <strong>{{ itemsPage() }}</strong> من <strong>{{ itemsTotalPages() }}</strong>
+                  صفحة <strong>{{ itemsPage() | arNum }}</strong> من <strong>{{ itemsTotalPages() | arNum }}</strong>
                 </span>
                 <button type="button" class="btn btn-sm btn-secondary" [disabled]="itemsPage() === itemsTotalPages()"
                         (click)="goToItemsPage(itemsPage() + 1)">
@@ -283,12 +283,12 @@
                 </button>
                 <select class="form-select form-select-sm items-table__page-size"
                         [ngModel]="itemsPageSize()" (ngModelChange)="onItemsPageSizeChange($event)">
-                  <option *ngFor="let s of itemsPageSizes" [ngValue]="s">{{ s }} لكل صفحة</option>
+                  <option *ngFor="let s of itemsPageSizes" [ngValue]="s">{{ s | arNum }} لكل صفحة</option>
                 </select>
               </div>
 
               <div class="items-table__totals">
-                <span>وزن صافى <strong>{{ totalNetWeight() | number:'1.2-2' }}</strong> كجم</span>
+                <span>وزن صافى <strong>{{ totalNetWeight() | number:'1.2-2' | arNum }}</strong> كجم</span>
                 <span class="items-table__totals-commission">عمولة: <strong>{{ totalCommission() | egp }}</strong></span>
                 <span class="items-table__totals-amount">{{ totalAmount() | egp }}</span>
               </div>
@@ -343,7 +343,7 @@
 
           <div class="payments-list">
             <div class="payments-list__row" *ngFor="let p of existingPayments()">
-              <div class="payments-list__date"><i class="bi bi-calendar3"></i> {{ p.date | date:'yyyy-MM-dd' }}</div>
+              <div class="payments-list__date"><i class="bi bi-calendar3"></i> {{ p.date | date:'dd-MM-yyyy' | arNum }}</div>
               <div class="payments-list__notes" [title]="p.notes ?? ''">{{ p.notes || '—' }}</div>
               <div class="payments-list__amount">{{ p.amount | egp }}</div>
               <button *ngIf="isEditable()" type="button" class="btn btn-sm btn-link text-danger"
@@ -391,12 +391,12 @@
 
         <div class="summary-panel__row">
           <span class="summary-panel__label">عدد العناصر</span>
-          <strong class="summary-panel__value">{{ form().items.length }}</strong>
+          <strong class="summary-panel__value">{{ form().items.length | arNum }}</strong>
         </div>
         <div class="summary-panel__row">
           <span class="summary-panel__label">الوزن الصافى</span>
           <strong class="summary-panel__value">
-            {{ totalNetWeight() | number:'1.2-2' }}
+            {{ totalNetWeight() | number:'1.2-2' | arNum }}
             <small class="text-muted">كجم</small>
           </strong>
         </div>

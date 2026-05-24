@@ -24,14 +24,14 @@
         </thead>
         <tbody>
           <tr *ngFor="let t of tenants()">
-            <td class="text-muted">{{ t.id }}</td>
+            <td class="text-muted">{{ t.id | arNum }}</td>
             <td class="fw-semibold">{{ t.name }}</td>
             <td>
               <span class="badge" [class.badge-active]="t.isActive" [class.badge-inactive]="!t.isActive">
                 {{ t.isActive ? 'نشطة' : 'موقوفة' }}
               </span>
             </td>
-            <td>{{ t.createdAt | date:'yyyy-MM-dd' }}</td>
+            <td>{{ t.createdAt | date:'dd-MM-yyyy' | arNum }}</td>
             <td class="text-center">
               <button class="btn btn-sm me-1"
                       [class.btn-warning]="t.isActive"

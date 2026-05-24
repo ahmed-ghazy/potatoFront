@@ -14,21 +14,21 @@
     <div class="col-md-3">
       <div class="stat-card">
         <div class="stat-card__label">عدد التلاجات</div>
-        <div class="stat-card__value">{{ summary().count }}</div>
+        <div class="stat-card__value">{{ summary().count | arNum }}</div>
         <div class="stat-card__icon stat-card__icon--info">❄️</div>
       </div>
     </div>
     <div class="col-md-3">
       <div class="stat-card">
         <div class="stat-card__label">إجمالى الشكاير</div>
-        <div class="stat-card__value">{{ summary().totalSackCount | number }}</div>
+        <div class="stat-card__value">{{ summary().totalSackCount | number | arNum }}</div>
         <div class="stat-card__icon">🛍️</div>
       </div>
     </div>
     <div class="col-md-3">
       <div class="stat-card">
         <div class="stat-card__label">إجمالى الوزن</div>
-        <div class="stat-card__value">{{ summary().totalWeight | number:'1.2-2' }} <small class="text-muted">كجم</small></div>
+        <div class="stat-card__value">{{ summary().totalWeight | number:'1.2-2' | arNum }} <small class="text-muted">كجم</small></div>
         <div class="stat-card__icon stat-card__icon--success">⚖️</div>
       </div>
     </div>
@@ -69,9 +69,9 @@
         <tbody>
           <tr *ngFor="let r of refrigerators()">
             <td class="fw-semibold">{{ r.name }}</td>
-            <td><span class="chip">{{ r.items.length }}</span></td>
-            <td>{{ r.totalSackCount | number }}</td>
-            <td>{{ r.totalWeight | number:'1.2-2' }} <small class="text-muted">كجم</small></td>
+            <td><span class="chip">{{ r.items.length | arNum }}</span></td>
+            <td>{{ r.totalSackCount | number | arNum }}</td>
+            <td>{{ r.totalWeight | number:'1.2-2' | arNum }} <small class="text-muted">كجم</small></td>
             <td class="text-danger">{{ r.totalExpenses | egp }}</td>
             <td class="notes-cell text-start" [title]="r.notes ?? ''">
               <span *ngIf="r.notes" class="notes-text">{{ r.notes }}</span>

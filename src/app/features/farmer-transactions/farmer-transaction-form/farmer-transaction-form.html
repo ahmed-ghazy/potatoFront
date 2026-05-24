@@ -12,7 +12,7 @@
           <ng-container *ngIf="isView()">🧾 تفاصيل الفاتورة</ng-container>
         </h2>
         <p class="text-muted mb-0" *ngIf="loaded() as t">
-          {{ t.farmerName }} — {{ t.date | date:'yyyy-MM-dd' }}
+          {{ t.farmerName }} — {{ t.date | date:'dd-MM-yyyy' | arNum }}
           <span class="text-muted" *ngIf="t.farmerPhoneNumber"> · <i class="bi bi-telephone"></i> {{ t.farmerPhoneNumber }}</span>
         </p>
       </div>
@@ -94,7 +94,7 @@
           </div>
           <ng-template #viewHeader>
             <div class="details-grid" *ngIf="loaded() as t">
-              <div><span class="details-label">التاريخ</span><strong>{{ t.date | date:'yyyy-MM-dd' }}</strong></div>
+              <div><span class="details-label">التاريخ</span><strong>{{ t.date | date:'dd-MM-yyyy' | arNum }}</strong></div>
               <div><span class="details-label">الفلاح</span><strong>{{ t.farmerName }}</strong></div>
             </div>
           </ng-template>
@@ -172,7 +172,7 @@
                        type="number" class="form-control form-control-sm text-center"
                        [ngModel]="item.weight"
                        (ngModelChange)="updateItemField(i, 'weight', $event)" />
-                <ng-template #wView><span>{{ item.weight | number:'1.2-2' }}</span></ng-template>
+                <ng-template #wView><span>{{ item.weight | number:'1.2-2' | arNum }}</span></ng-template>
               </div>
 
               <!-- Price -->
@@ -181,7 +181,7 @@
                        type="number" class="form-control form-control-sm text-center"
                        [ngModel]="item.price"
                        (ngModelChange)="updateItemField(i, 'price', $event)" />
-                <ng-template #pView><span>{{ item.price | number:'1.2-2' }}</span></ng-template>
+                <ng-template #pView><span>{{ item.price | number:'1.2-2' | arNum }}</span></ng-template>
               </div>
 
               <!-- Has tare toggle -->
@@ -198,7 +198,7 @@
               </div>
 
               <div class="items-table__cell items-table__cell--num text-muted">
-                {{ itemNetWeight(item) | number:'1.2-2' }}
+                {{ itemNetWeight(item) | number:'1.2-2' | arNum }}
               </div>
               <div class="items-table__cell items-table__cell--amount">
                 <strong>{{ itemAmount(item) | egp }}</strong>
@@ -217,7 +217,7 @@
             </div>
 
             <div class="items-table__totals" *ngIf="form().items.length > 0">
-              <span>الإجمالى — وزن صافى <strong>{{ totalNetWeight() | number:'1.2-2' }}</strong> كجم</span>
+              <span>الإجمالى — وزن صافى <strong>{{ totalNetWeight() | number:'1.2-2' | arNum }}</strong> كجم</span>
               <span class="items-table__totals-amount">{{ totalAmount() | egp }}</span>
             </div>
           </div>
@@ -271,7 +271,7 @@
           <div class="payments-list">
             <!-- Pending payments (staged on the new-invoice form, not yet saved) -->
             <div class="payments-list__row" *ngFor="let p of pendingPayments(); let i = index">
-              <div class="payments-list__date"><i class="bi bi-calendar3"></i> {{ p.date | date:'yyyy-MM-dd' }}</div>
+              <div class="payments-list__date"><i class="bi bi-calendar3"></i> {{ p.date | date:'dd-MM-yyyy' | arNum }}</div>
               <div class="payments-list__notes" [title]="p.notes ?? ''">{{ p.notes || '—' }}</div>
               <div class="payments-list__amount">{{ p.amount | egp }}</div>
               <button *ngIf="isEditable()" type="button" class="btn btn-sm btn-link text-danger"
@@ -281,7 +281,7 @@
             </div>
             <!-- Saved payments -->
             <div class="payments-list__row" *ngFor="let p of existingPayments()">
-              <div class="payments-list__date"><i class="bi bi-calendar3"></i> {{ p.date | date:'yyyy-MM-dd' }}</div>
+              <div class="payments-list__date"><i class="bi bi-calendar3"></i> {{ p.date | date:'dd-MM-yyyy' | arNum }}</div>
               <div class="payments-list__notes" [title]="p.notes ?? ''">{{ p.notes || '—' }}</div>
               <div class="payments-list__amount">{{ p.amount | egp }}</div>
               <button *ngIf="isEditable()" type="button" class="btn btn-sm btn-link text-danger"
@@ -330,12 +330,12 @@
 
         <div class="summary-panel__row">
           <span class="summary-panel__label">عدد العناصر</span>
-          <strong class="summary-panel__value">{{ form().items.length }}</strong>
+          <strong class="summary-panel__value">{{ form().items.length | arNum }}</strong>
         </div>
         <div class="summary-panel__row">
           <span class="summary-panel__label">الوزن الصافى</span>
           <strong class="summary-panel__value">
-            {{ totalNetWeight() | number:'1.2-2' }}
+            {{ totalNetWeight() | number:'1.2-2' | arNum }}
             <small class="text-muted">كجم</small>
           </strong>
         </div>

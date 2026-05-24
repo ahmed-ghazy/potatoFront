@@ -10,10 +10,11 @@ import {
   RefrigeratorItem,
   RefrigeratorItemInput,
 } from '../../../shared/Models/refrigerators/refrigerator.models';
+import { todayLocal, toDateInputValue } from '../../../shared/utils/date.utils';
 
 type Mode = 'new' | 'view' | 'edit';
 
-function today(): string { return new Date().toISOString().slice(0, 10); }
+function today(): string { return todayLocal(); }
 
 function emptyItemInput(): RefrigeratorItemInput {
   return { date: today(), sackCount: 0, weight: 0, description: '' };
@@ -157,7 +158,7 @@ export class RefrigeratorForm implements OnInit {
   }
   editItem(i: RefrigeratorItem): void {
     this.itemForm.set({
-      date: new Date(i.date).toISOString().slice(0, 10),
+      date: toDateInputValue(i.date),
       sackCount: i.sackCount,
       weight: i.weight,
       description: i.description ?? '',
@@ -231,7 +232,7 @@ export class RefrigeratorForm implements OnInit {
   }
   editExpense(e: RefrigeratorExpense): void {
     this.expenseForm.set({
-      date: new Date(e.date).toISOString().slice(0, 10),
+      date: toDateInputValue(e.date),
       amount: e.amount,
       description: e.description,
       notes: e.notes ?? '',

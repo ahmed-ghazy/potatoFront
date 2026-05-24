@@ -29,7 +29,7 @@
               <span *ngIf="s.notes">{{ s.notes }}</span>
               <span *ngIf="!s.notes">—</span>
             </td>
-            <td>{{ s.createdAt | date:'yyyy-MM-dd' }}</td>
+            <td>{{ s.createdAt | date:'dd-MM-yyyy' | arNum }}</td>
             <td class="text-center">
               <button *ngIf="s.isDefault" type="button" class="btn btn-sm btn-warning" disabled>
                 <i class="bi bi-star-fill"></i> الافتراضى
