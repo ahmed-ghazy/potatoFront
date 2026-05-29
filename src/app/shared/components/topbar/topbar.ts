@@ -83,6 +83,7 @@ export class Topbar {
     { path: APP_ROUTES.FEATURES_TRADER_INVOICES, label: 'فواتير التجار', exact: false, hideForSuperAdmin: true },
     { path: APP_ROUTES.FEATURES_REFRIGERATORS, label: 'التلاجات', exact: false, hideForSuperAdmin: true },
     { path: APP_ROUTES.FEATURES_EXPENSES, label: 'المصاريف', exact: false, hideForSuperAdmin: true },
+    { path: APP_ROUTES.FEATURES_PERSONAL_ACCOUNTS, label: 'الأخذ والعطاء', exact: false, hideForSuperAdmin: true },
     { path: APP_ROUTES.FEATURES_USERS, label: 'المستخدمين', exact: false, adminOnly: true },
     { path: APP_ROUTES.FEATURES_TENANTS, label: 'الشركات', exact: false, superAdminOnly: true },
   ];

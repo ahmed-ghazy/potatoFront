@@ -36,6 +36,10 @@ const routes: Routes = [
         loadChildren: () => import('./expenses/expenses-module').then(m => m.ExpensesModule),
       },
       {
+        path: 'personal-accounts',
+        loadChildren: () => import('./personal-accounts/personal-accounts-module').then(m => m.PersonalAccountsModule),
+      },
+      {
         path: 'seasons',
         loadChildren: () => import('./seasons/seasons-module').then(m => m.SeasonsModule),
       },

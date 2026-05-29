@@ -66,6 +66,24 @@
     </div>
 
     <div class="col-md-6 col-lg-3">
+      <a [routerLink]="['/features/personal-accounts']" class="dash-card dash-card--warning"
+         [class.is-loss]="personalAccountsSummary().netBalance < 0">
+        <div class="dash-card__icon">📒</div>
+        <div class="dash-card__body">
+          <div class="dash-card__title">الأخذ والعطاء</div>
+          <div class="dash-card__value">{{ personalAccountsSummary().netBalance | egp }}</div>
+          <div class="dash-card__meta">
+            <span *ngIf="personalAccountsSummary().netBalance > 0">ليك <strong>{{ personalAccountsSummary().netBalance | egp }}</strong></span>
+            <span *ngIf="personalAccountsSummary().netBalance < 0">عليك <strong>{{ -personalAccountsSummary().netBalance | egp }}</strong></span>
+            <span *ngIf="personalAccountsSummary().netBalance === 0">متوازن</span>
+            <span class="dot">·</span>
+            <span><strong>{{ personalAccountsSummary().accountsCount | arNum }}</strong> حساب</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
       <div class="dash-card dash-card--info dash-card--static" [class.is-loss]="netProfit() < 0">
         <div class="dash-card__icon">📊</div>
         <div class="dash-card__body">
@@ -77,5 +95,5 @@
         </div>
       </div>
     </div>
-  </div>  
+  </div>
 </div>

@@ -27,6 +27,7 @@ export const APP_ROUTES = {
   FEATURES_TRADER_INVOICES: '/features/trader-transactions',
   FEATURES_REFRIGERATORS: '/features/refrigerators',
   FEATURES_EXPENSES: '/features/expenses',
+  FEATURES_PERSONAL_ACCOUNTS: '/features/personal-accounts',
   FEATURES_USERS: '/features/users',
   FEATURES_TENANTS: '/features/tenants',
   FEATURES_SEASONS: '/features/seasons',

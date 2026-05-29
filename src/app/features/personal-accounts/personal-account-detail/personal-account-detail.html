@@ -1,0 +1,227 @@
+<div class="page" *ngIf="account() as a">
+  <div class="page-toolbar mb-4">
+    <div>
+      <button type="button" class="btn btn-sm btn-secondary mb-2" (click)="goBack()">
+        <i class="bi bi-arrow-right"></i> رجوع
+      </button>
+      <h2 class="mb-1">📒 {{ a.name }}</h2>
+      <p class="text-muted mb-0">
+        <span *ngIf="a.phoneNumber">
+          <i class="bi bi-telephone"></i>
+          <a [href]="'tel:' + a.phoneNumber" class="text-decoration-none ms-1">{{ a.phoneNumber }}</a>
+        </span>
+        <span *ngIf="a.phoneNumber && a.notes" class="mx-2">·</span>
+        <span *ngIf="a.notes">{{ a.notes }}</span>
+        <span *ngIf="!a.phoneNumber && !a.notes">حساب مفتوح للأخذ والعطاء</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Balance summary -->
+  <div class="balance-summary mb-3"
+       [class.balance-summary--positive]="balance() > 0"
+       [class.balance-summary--negative]="balance() < 0">
+    <div class="balance-summary__label">صافى الرصيد</div>
+    <div class="balance-summary__value">{{ balance() | egp }}</div>
+    <div class="balance-summary__sub">
+      <ng-container *ngIf="balance() > 0">له عندك (هو مدين لك)</ng-container>
+      <ng-container *ngIf="balance() < 0">عليك له (أنت مدين له)</ng-container>
+      <ng-container *ngIf="balance() === 0">الحساب متوازن</ng-container>
+    </div>
+  </div>
+
+  <!-- Two-column ledger: given (left) / received (right) -->
+  <div class="ledger">
+    <!-- Given column -->
+    <section class="ledger-col ledger-col--given">
+      <header class="ledger-col__head">
+        <div>
+          <div class="ledger-col__title">
+            <span class="ledger-col__icon">📤</span> أعطيت
+          </div>
+          <div class="ledger-col__total">{{ totalGiven() | egp }}</div>
+          <div class="ledger-col__count text-muted">
+            {{ givenEntries().length | arNum }} حركة
+          </div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm"
+                (click)="openAdd(Direction.Given)">
+          <i class="bi bi-plus-lg"></i> إضافة
+        </button>
+      </header>
+
+      <ul class="entry-list">
+        <li *ngFor="let e of givenEntries()" class="entry-item entry-item--given">
+          <div class="entry-item__main">
+            <div class="entry-item__amount">{{ e.amount | egp }}</div>
+            <div class="entry-item__meta">
+              <span class="entry-item__date">{{ e.date | date:'dd-MM-yyyy' | arNum }}</span>
+              <span *ngIf="e.description" class="entry-item__desc">{{ e.description }}</span>
+            </div>
+          </div>
+          <div class="entry-item__actions">
+            <button class="btn btn-sm btn-info" (click)="edit(e)" title="تعديل">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="askDelete(e.id)" title="حذف">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </li>
+        <li *ngIf="givenEntries().length === 0 && !loading()" class="entry-list__empty">
+          <div class="entry-list__empty-icon">📤</div>
+          <div>لا توجد حركات إعطاء بعد</div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Received column -->
+    <section class="ledger-col ledger-col--received">
+      <header class="ledger-col__head">
+        <div>
+          <div class="ledger-col__title">
+            <span class="ledger-col__icon">📥</span> استلمت
+          </div>
+          <div class="ledger-col__total">{{ totalReceived() | egp }}</div>
+          <div class="ledger-col__count text-muted">
+            {{ receivedEntries().length | arNum }} حركة
+          </div>
+        </div>
+        <button type="button" class="btn btn-success btn-sm"
+                (click)="openAdd(Direction.Received)">
+          <i class="bi bi-plus-lg"></i> إضافة
+        </button>
+      </header>
+
+      <ul class="entry-list">
+        <li *ngFor="let e of receivedEntries()" class="entry-item entry-item--received">
+          <div class="entry-item__main">
+            <div class="entry-item__amount-row">
+              <span class="entry-item__amount">{{ e.netAmount | egp }}</span>
+              <span *ngIf="e.fee > 0" class="entry-item__fee" title="رسوم محسومة">
+                ({{ e.amount | egp }} − {{ e.fee | egp }})
+              </span>
+            </div>
+            <div class="entry-item__meta">
+              <span class="entry-item__date">{{ e.date | date:'dd-MM-yyyy' | arNum }}</span>
+              <span *ngIf="e.paymentMethod !== null" class="entry-item__method">
+                {{ paymentMethodIcon(e.paymentMethod) }} {{ paymentMethodLabel(e.paymentMethod) }}
+              </span>
+              <span *ngIf="e.description" class="entry-item__desc">{{ e.description }}</span>
+            </div>
+          </div>
+          <div class="entry-item__actions">
+            <button class="btn btn-sm btn-info" (click)="edit(e)" title="تعديل">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="askDelete(e.id)" title="حذف">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </li>
+        <li *ngIf="receivedEntries().length === 0 && !loading()" class="entry-list__empty">
+          <div class="entry-list__empty-icon">📥</div>
+          <div>لا توجد حركات استلام بعد</div>
+        </li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- Add/Edit entry modal -->
+  <app-form-modal
+    [open]="showModal()"
+    [title]="editingId() !== null ? 'تعديل حركة' : 'إضافة حركة جديدة'"
+    [saveLabel]="editingId() !== null ? 'تحديث' : 'إضافة'"
+    [saving]="saving()"
+    size="lg"
+    (save)="save()"
+    (cancel)="cancel()">
+    <div class="row g-3">
+      <div class="col-md-12">
+        <label class="form-label">نوع الحركة</label>
+        <div class="direction-toggle">
+          <button type="button"
+                  class="direction-toggle__option direction-toggle__option--given"
+                  [class.is-active]="form().direction === Direction.Given"
+                  (click)="setDirection(Direction.Given)">
+            <span class="direction-toggle__icon">📤</span>
+            <div>
+              <div class="direction-toggle__title">أعطيت</div>
+              <div class="direction-toggle__sub">فلوس طلعت منى ليه</div>
+            </div>
+          </button>
+          <button type="button"
+                  class="direction-toggle__option direction-toggle__option--received"
+                  [class.is-active]="form().direction === Direction.Received"
+                  (click)="setDirection(Direction.Received)">
+            <span class="direction-toggle__icon">📥</span>
+            <div>
+              <div class="direction-toggle__title">استلمت</div>
+              <div class="direction-toggle__sub">فلوس دخلت منه إلىّ</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Payment method selector (only for Received) -->
+      <div class="col-md-12" *ngIf="form().direction === Direction.Received">
+        <label class="form-label">نوع الاستلام</label>
+        <div class="method-grid">
+          <button *ngFor="let m of paymentMethods" type="button"
+                  class="method-option"
+                  [class.is-active]="form().paymentMethod === m.value"
+                  (click)="updateForm('paymentMethod', m.value)">
+            <span class="method-option__icon">{{ m.icon }}</span>
+            <span class="method-option__label">{{ m.label }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">التاريخ</label>
+        <input type="date" class="form-control" [ngModel]="form().date"
+               (ngModelChange)="updateForm('date', $event)" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">المبلغ</label>
+        <input type="number" class="form-control" min="0" step="0.01"
+               [ngModel]="form().amount"
+               (ngModelChange)="updateForm('amount', +$event)" />
+      </div>
+
+      <!-- Fee preview for Vodafone Cash -->
+      <div class="col-md-12" *ngIf="formFee() > 0">
+        <div class="fee-preview">
+          <div class="fee-preview__row">
+            <span class="fee-preview__label">المبلغ المُرسل</span>
+            <span class="fee-preview__value">{{ form().amount | egp }}</span>
+          </div>
+          <div class="fee-preview__row fee-preview__row--fee">
+            <span class="fee-preview__label">رسوم فودافون كاش (1%)</span>
+            <span class="fee-preview__value">− {{ formFee() | egp }}</span>
+          </div>
+          <div class="fee-preview__row fee-preview__row--net">
+            <span class="fee-preview__label">الصافى</span>
+            <span class="fee-preview__value">{{ formNetAmount() | egp }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-12">
+        <label class="form-label">الوصف <span class="text-muted small">(اختيارى)</span></label>
+        <input type="text" class="form-control" maxlength="500"
+               [ngModel]="form().description"
+               (ngModelChange)="updateForm('description', $event)"
+               placeholder="مثال: قرض، سداد جزئى، شراء بضاعة..." />
+      </div>
+    </div>
+  </app-form-modal>
+
+  <app-confirm-delete-modal
+    [open]="deleteId() !== null"
+    title="تأكيد حذف الحركة"
+    message="هل أنت متأكد من حذف هذه الحركة؟"
+    (confirm)="confirmDelete()"
+    (cancel)="cancelDelete()">
+  </app-confirm-delete-modal>
+</div>

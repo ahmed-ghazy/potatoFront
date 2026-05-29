@@ -1,0 +1,162 @@
+<div class="page">
+  <div class="page-toolbar mb-4">
+    <div>
+      <h2 class="mb-1">📒 الأخذ والعطاء</h2>
+      <p class="text-muted mb-0">حسابات شخصية مفتوحة بينك وبين أشخاص</p>
+    </div>
+    <button class="btn btn-primary" (click)="openAdd()">
+      <i class="bi bi-plus-lg"></i>
+      <span class="ms-1">إضافة حساب</span>
+    </button>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-card__label">إجمالى أعطيت</div>
+        <div class="stat-card__value">{{ summary().totalGiven | egp }}</div>
+        <div class="stat-card__icon stat-card__icon--danger">📤</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-card__label">إجمالى استلمت</div>
+        <div class="stat-card__value">{{ summary().totalReceived | egp }}</div>
+        <div class="stat-card__icon stat-card__icon--success">📥</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card" [class.stat-card--positive]="summary().netBalance > 0" [class.stat-card--negative]="summary().netBalance < 0">
+        <div class="stat-card__label">صافى الرصيد</div>
+        <div class="stat-card__value">{{ (summary().netBalance | egp) }}</div>
+        <div class="stat-card__sub">
+          <ng-container *ngIf="summary().netBalance > 0">ليك عند الناس</ng-container>
+          <ng-container *ngIf="summary().netBalance < 0">عليك للناس</ng-container>
+          <ng-container *ngIf="summary().netBalance === 0">متوازن</ng-container>
+        </div>
+        <div class="stat-card__icon stat-card__icon--info">⚖️</div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-card__label">عدد الحسابات</div>
+        <div class="stat-card__value">{{ summary().accountsCount | arNum }}</div>
+        <div class="stat-card__icon stat-card__icon--info">👥</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="filter-bar mb-3">
+    <div class="filter-bar__field filter-bar__field--grow">
+      <i class="bi bi-search"></i>
+      <input type="text" class="form-control" placeholder="بحث بالاسم أو رقم التليفون..."
+             [ngModel]="search()" (ngModelChange)="onSearchInput($event)" />
+    </div>
+    <button type="button" class="btn btn-secondary" (click)="resetSearch()" [disabled]="!hasSearch()">
+      <i class="bi bi-x-circle"></i> مسح
+    </button>
+  </div>
+
+  <!-- Accounts table -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>رقم التليفون</th>
+            <th class="text-center">أعطيت</th>
+            <th class="text-center">استلمت</th>
+            <th class="text-center">الرصيد</th>
+            <th class="text-center">إجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of accounts()" class="account-row"
+              [routerLink]="['/features/personal-accounts', a.id]">
+            <td class="fw-semibold">
+              {{ a.name }}
+              <div *ngIf="a.notes" class="text-muted small text-truncate" style="max-width: 240px;">
+                {{ a.notes }}
+              </div>
+            </td>
+            <td>
+              <a *ngIf="a.phoneNumber" [href]="'tel:' + a.phoneNumber" class="text-decoration-none"
+                 (click)="$event.stopPropagation()">
+                <i class="bi bi-telephone"></i> {{ a.phoneNumber }}
+              </a>
+              <span *ngIf="!a.phoneNumber" class="text-muted">—</span>
+            </td>
+            <td class="text-center text-danger fw-semibold">{{ a.totalGiven | egp }}</td>
+            <td class="text-center text-success fw-semibold">{{ a.totalReceived | egp }}</td>
+            <td class="text-center">
+              <span class="balance-badge"
+                    [class.balance-badge--positive]="a.balance > 0"
+                    [class.balance-badge--negative]="a.balance < 0">
+                {{ a.balance | egp }}
+                <small *ngIf="a.balance > 0">له</small>
+                <small *ngIf="a.balance < 0">عليه</small>
+              </span>
+            </td>
+            <td class="text-center" (click)="$event.stopPropagation()">
+              <button class="btn btn-sm btn-info me-1" (click)="edit(a, $event)">
+                <i class="bi bi-pencil"></i> تعديل
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="askDelete(a.id, $event)">
+                <i class="bi bi-trash"></i> حذف
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="accounts().length === 0 && !loading()">
+            <td colspan="6" class="empty-state py-5 text-center">
+              <div class="empty-state__icon">📒</div>
+              <div>{{ hasSearch() ? 'لا توجد نتائج مطابقة' : 'لا يوجد حسابات مسجَّلة بعد' }}</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Create/Edit modal -->
+  <app-form-modal
+    [open]="showModal()"
+    [title]="editingId() !== null ? 'تعديل بيانات الحساب' : 'إضافة حساب جديد'"
+    [saveLabel]="editingId() !== null ? 'تحديث' : 'إضافة'"
+    [saving]="saving()"
+    size="lg"
+    (save)="save()"
+    (cancel)="cancel()">
+    <div class="row g-3">
+      <div class="col-md-12">
+        <label class="form-label">اسم الشخص</label>
+        <input type="text" class="form-control" [ngModel]="form().name"
+               (ngModelChange)="updateForm('name', $event)" placeholder="مثال: أحمد" />
+      </div>
+      <div class="col-md-12">
+        <label class="form-label">رقم التليفون <span class="text-muted small">(اختيارى — رقم مصرى)</span></label>
+        <input type="tel" class="form-control" dir="ltr" maxlength="11"
+               [ngModel]="form().phoneNumber"
+               (ngModelChange)="updateForm('phoneNumber', $event)"
+               placeholder="01012345678" />
+      </div>
+      <div class="col-md-12">
+        <label class="form-label">ملاحظات <span class="text-muted small">(اختيارى)</span></label>
+        <textarea class="form-control" rows="3" maxlength="1000"
+                  [ngModel]="form().notes"
+                  (ngModelChange)="updateForm('notes', $event)"
+                  placeholder="أى ملاحظات عن الحساب أو الشخص..."></textarea>
+      </div>
+    </div>
+  </app-form-modal>
+
+  <app-confirm-delete-modal
+    [open]="deleteId() !== null"
+    title="تأكيد حذف الحساب"
+    message="هل أنت متأكد من حذف هذا الحساب؟ هيتم حذف كل الحركات المسجّلة فيه."
+    (confirm)="confirmDelete()"
+    (cancel)="cancelDelete()">
+  </app-confirm-delete-modal>
+</div>
