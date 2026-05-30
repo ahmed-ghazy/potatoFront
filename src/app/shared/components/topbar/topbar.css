@@ -284,6 +284,7 @@
 .topbar__drawer-footer,
 .topbar__drawer-context,
 .topbar__drawer-seasons,
+.topbar__drawer-seasons-label,
 .topbar__drawer-link,
 .topbar__drawer-user,
 .topbar__drawer-logout,
@@ -385,6 +386,20 @@
   .topbar__drawer-change:hover {
     background: var(--primary-soft, #dbeafe);
   }
+
+  .topbar__drawer-seasons-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--bg-subtle, #f1f5f9);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    color: var(--text-secondary, #64748b);
+    margin-block-end: 4px;
+  }
+  .topbar__drawer-seasons-label i { color: var(--primary, #2563eb); }
+  .topbar__drawer-seasons-label strong { color: var(--text-primary, #1e293b); margin-inline-start: 4px; }
 
   .topbar__drawer-seasons {
     display: flex;

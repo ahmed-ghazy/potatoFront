@@ -126,6 +126,7 @@
             <table class="table table-hover mb-0 align-middle text-center">
               <thead>
                 <tr>
+                  <th>صورة</th>
                   <th>التاريخ</th>
                   <th>عدد الشكاير</th>
                   <th>الوزن (كجم)</th>
@@ -135,6 +136,30 @@
               </thead>
               <tbody>
                 <tr *ngFor="let i of items()">
+                  <td>
+                    <div class="item-thumb">
+                      <ng-container *ngIf="i.imagePath as path; else noImg">
+                        <img [src]="imageUrl(path)" alt="صورة العنصر"
+                             class="item-thumb__img" (click)="openLightbox(imageUrl(path))" />
+                        <button type="button" class="item-thumb__action item-thumb__action--remove"
+                                *ngIf="isEditable()" (click)="removeItemImage(i)" title="حذف الصورة">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </ng-container>
+                      <ng-template #noImg>
+                        <label *ngIf="isEditable(); else dashImg" class="item-thumb__upload" title="إرفاق صورة">
+                          <i *ngIf="uploadingItemId() !== i.id; else loadingIcon" class="bi bi-camera"></i>
+                          <ng-template #loadingIcon>
+                            <i class="bi bi-arrow-clockwise spin"></i>
+                          </ng-template>
+                          <input type="file" accept="image/*" hidden
+                                 [disabled]="uploadingItemId() === i.id"
+                                 (change)="onItemFileSelected(i, $event)" />
+                        </label>
+                        <ng-template #dashImg><span class="text-muted">—</span></ng-template>
+                      </ng-template>
+                    </div>
+                  </td>
                   <td>{{ i.date | date:'dd-MM-yyyy' | arNum }}</td>
                   <td>{{ i.sackCount | number | arNum }}</td>
                   <td>{{ i.weight | number:'1.2-2' | arNum }}</td>
@@ -149,12 +174,12 @@
                   </td>
                 </tr>
                 <tr *ngIf="items().length === 0">
-                  <td colspan="5" class="text-muted py-3">لا توجد عناصر</td>
+                  <td colspan="6" class="text-muted py-3">لا توجد عناصر</td>
                 </tr>
               </tbody>
               <tfoot *ngIf="items().length > 0">
                 <tr class="totals-row">
-                  <td class="fw-semibold">الإجمالى</td>
+                  <td colspan="2" class="fw-semibold">الإجمالى</td>
                   <td><strong>{{ totalSackCount() | number | arNum }}</strong></td>
                   <td><strong>{{ totalWeight() | number:'1.2-2' | arNum }} كجم</strong></td>
                   <td colspan="2"></td>
@@ -313,4 +338,6 @@
     (confirm)="doDeleteExpense()"
     (cancel)="cancelDeleteExpense()">
   </app-confirm-delete-modal>
+
+  <app-image-lightbox [src]="lightboxSrc()" (close)="closeLightbox()"></app-image-lightbox>
 </div>

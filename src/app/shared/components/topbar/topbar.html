@@ -94,31 +94,27 @@
           <i class="bi bi-building"></i>
           <span>{{ tenantName() }}</span>
         </div>
-        <div class="topbar__drawer-context" *ngIf="showSeasonSwitcher()">
+        <!-- Season label + always-visible list on mobile (no toggle needed) -->
+        <div class="topbar__drawer-seasons-label" *ngIf="showSeasonSwitcher()">
           <i class="bi bi-calendar3-event"></i>
-          <span>{{ selectedSeason()?.name || 'كل المواسم' }}</span>
-          <button type="button" class="topbar__drawer-change"
-                  (click)="toggleSeasonMenu()">
-            تغيير
-          </button>
+          <span>الموسم الحالى: <strong>{{ selectedSeason()?.name || 'كل المواسم' }}</strong></span>
         </div>
 
-        <!-- Season options shown inline inside the drawer when toggled -->
-        <div class="topbar__drawer-seasons" *ngIf="showSeasonSwitcher() && seasonMenuOpen()">
+        <div class="topbar__drawer-seasons" *ngIf="showSeasonSwitcher()">
           <button type="button" class="topbar__drawer-link"
                   [class.topbar__drawer-link--active]="selectedSeason() === null"
-                  (click)="selectSeason(null)">
+                  (click)="selectSeason(null); $event.stopPropagation()">
             <i class="bi bi-collection"></i> كل المواسم
           </button>
           <button *ngFor="let s of seasons()" type="button" class="topbar__drawer-link"
                   [class.topbar__drawer-link--active]="selectedSeason()?.id === s.id"
-                  (click)="selectSeason(s.id)">
+                  (click)="selectSeason(s.id); $event.stopPropagation()">
             <i class="bi" [class.bi-star-fill]="s.isDefault" [class.bi-calendar3]="!s.isDefault"></i>
             {{ s.name }}
             <span *ngIf="s.isDefault" class="season-switcher__badge">افتراضى</span>
           </button>
           <button type="button" class="topbar__drawer-link topbar__drawer-link--manage"
-                  (click)="goToSeasonsPage()">
+                  (click)="goToSeasonsPage(); $event.stopPropagation()">
             <i class="bi bi-gear"></i> إدارة المواسم
           </button>
         </div>

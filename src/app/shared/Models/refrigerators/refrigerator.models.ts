@@ -5,6 +5,7 @@ export interface RefrigeratorItem {
   sackCount: number;
   weight: number;
   description: string | null;
+  imagePath: string | null;
 }
 
 export interface RefrigeratorExpense {

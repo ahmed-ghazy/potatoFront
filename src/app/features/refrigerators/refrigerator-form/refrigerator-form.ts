@@ -11,6 +11,7 @@ import {
   RefrigeratorItemInput,
 } from '../../../shared/Models/refrigerators/refrigerator.models';
 import { todayLocal, toDateInputValue } from '../../../shared/utils/date.utils';
+import { toFullImageUrl } from '../../../core/config/config';
 
 type Mode = 'new' | 'view' | 'edit';
 
@@ -64,6 +65,10 @@ export class RefrigeratorForm implements OnInit {
   confirmDeleteRefrigerator = signal<boolean>(false);
   confirmDeleteItemId = signal<number | null>(null);
   confirmDeleteExpenseId = signal<number | null>(null);
+
+  // Image handling for items
+  lightboxSrc = signal<string | null>(null);
+  uploadingItemId = signal<number | null>(null);
 
   // Derived
   isView = computed(() => this.mode() === 'view');
@@ -221,6 +226,47 @@ export class RefrigeratorForm implements OnInit {
         this.confirmDeleteItemId.set(null);
         this.toastr.error(err?.error?.message ?? 'فشل الحذف');
       },
+    });
+  }
+
+  // ===== Item images =====
+  imageUrl(path: string | null | undefined): string | null { return toFullImageUrl(path); }
+  openLightbox(src: string | null): void { if (src) this.lightboxSrc.set(src); }
+  closeLightbox(): void { this.lightboxSrc.set(null); }
+
+  onItemFileSelected(item: RefrigeratorItem, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    input.value = '';
+    if (!file) return;
+    const rid = this.refrigeratorId();
+    if (rid === null) return;
+
+    this.uploadingItemId.set(item.id);
+    this.service.uploadItemImage(rid, item.id, file).subscribe({
+      next: saved => {
+        this.uploadingItemId.set(null);
+        this.items.update(list => list.map(x => x.id === item.id ? saved : x));
+        this.toastr.success('تم رفع الصورة');
+      },
+      error: err => {
+        this.uploadingItemId.set(null);
+        const firstFieldError = err?.error?.errors ? Object.values(err.error.errors)[0] : null;
+        const msg = err?.error?.message ?? (Array.isArray(firstFieldError) ? firstFieldError[0] : 'فشل رفع الصورة');
+        this.toastr.error(msg);
+      },
+    });
+  }
+
+  removeItemImage(item: RefrigeratorItem): void {
+    const rid = this.refrigeratorId();
+    if (rid === null) return;
+    this.service.deleteItemImage(rid, item.id).subscribe({
+      next: () => {
+        this.items.update(list => list.map(x => x.id === item.id ? { ...x, imagePath: null } : x));
+        this.toastr.success('تم حذف الصورة');
+      },
+      error: err => this.toastr.error(err?.error?.message ?? 'فشل حذف الصورة'),
     });
   }
 

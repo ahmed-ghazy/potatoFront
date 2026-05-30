@@ -67,7 +67,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let r of refrigerators()">
+          <tr *ngFor="let r of refrigerators()" class="refrigerator-row" (click)="viewDetails(r.id)">
             <td class="fw-semibold">{{ r.name }}</td>
             <td><span class="chip">{{ r.items.length | arNum }}</span></td>
             <td>{{ r.totalSackCount | number | arNum }}</td>
@@ -77,10 +77,7 @@
               <span *ngIf="r.notes" class="notes-text">{{ r.notes }}</span>
               <span *ngIf="!r.notes" class="text-muted">—</span>
             </td>
-            <td class="text-center">
-              <button class="btn btn-sm btn-secondary me-1" (click)="viewDetails(r.id)" title="عرض">
-                <i class="bi bi-eye"></i>
-              </button>
+            <td class="text-center" (click)="$event.stopPropagation()">
               <button class="btn btn-sm btn-info me-1" (click)="edit(r.id)">
                 <i class="bi bi-pencil"></i> تعديل
               </button>
