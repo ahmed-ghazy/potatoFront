@@ -1,11 +1,12 @@
-name: Trigger production deploy
+name: Deploy to production
 
-# The site is built and deployed by the backend repo's "Deploy to production"
-# workflow (it checks out this repo too). A push to main here just asks it to run.
+# The site is built and deployed by the backend repo's reusable "Deploy to production"
+# workflow, which checks out both repos. A push to main here runs it with this repo's secrets.
 #
-# Required repository secret (Settings -> Secrets and variables -> Actions):
-#   BACKEND_DISPATCH_TOKEN - fine-grained personal access token with
-#                            "Contents: Read and write" on ahmed-ghazy/potatoBackend
+# Required repository secrets (Settings -> Secrets and variables -> Actions),
+# same values as in ahmed-ghazy/potatoBackend:
+#   WEBDEPLOY_PASSWORD      - hosting account password (the one used for Web Deploy / FTP)
+#   PROD_CONNECTION_STRING  - full SQL Server connection string of the live database
 
 on:
   push:
@@ -13,18 +14,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  trigger:
-    name: Ask backend repo to deploy
-    runs-on: ubuntu-latest
-    steps:
-      - name: Send repository_dispatch
-        env:
-          GH_TOKEN: ${{ secrets.BACKEND_DISPATCH_TOKEN }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::error::Missing repository secret BACKEND_DISPATCH_TOKEN"
-            exit 1
-          fi
-          gh api repos/ahmed-ghazy/potatoBackend/dispatches \
-            -f event_type=frontend-updated \
-            -f "client_payload[sha]=$GITHUB_SHA"
+  deploy:
+    uses: ahmed-ghazy/potatoBackend/.github/workflows/deploy.yml@main
+    secrets:
+      WEBDEPLOY_PASSWORD: ${{ secrets.WEBDEPLOY_PASSWORD }}
+      PROD_CONNECTION_STRING: ${{ secrets.PROD_CONNECTION_STRING }}
