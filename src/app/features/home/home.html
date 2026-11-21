@@ -45,6 +45,8 @@
             <span><strong>{{ refrigeratorsSummary().count | arNum }}</strong> تلاجة</span>
             <span class="dot">·</span>
             <span><strong>{{ refrigeratorsSummary().totalSackCount | number | arNum }}</strong> شيكارة</span>
+            <span class="dot">·</span>
+            <span>متبقى <strong>{{ refrigeratorsSummary().totalRemainingSackCount | number | arNum }}</strong></span>
           </div>
         </div>
       </a>

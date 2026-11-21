@@ -30,6 +30,16 @@ export class RefrigeratorsService {
   delete(id: number): Observable<void> { return this.http.delete<void>(`${this.url}/${id}`); }
   summary(): Observable<RefrigeratorsSummary> { return this.http.get<RefrigeratorsSummary>(`${this.url}/summary`); }
 
+  // Receipt image (on the refrigerator itself)
+  uploadReceiptImage(id: number, file: File): Observable<Refrigerator> {
+    const fd = new FormData();
+    fd.append('file', file);
+    return this.http.post<Refrigerator>(`${this.url}/${id}/receipt-image`, fd);
+  }
+  deleteReceiptImage(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}/receipt-image`);
+  }
+
   // ===== Items =====
   addItem(id: number, item: RefrigeratorItemInput): Observable<RefrigeratorItem> {
     return this.http.post<RefrigeratorItem>(`${this.url}/${id}/items`, item);

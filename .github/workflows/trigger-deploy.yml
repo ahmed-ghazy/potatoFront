@@ -1,0 +1,30 @@
+name: Trigger production deploy
+
+# The site is built and deployed by the backend repo's "Deploy to production"
+# workflow (it checks out this repo too). A push to main here just asks it to run.
+#
+# Required repository secret (Settings -> Secrets and variables -> Actions):
+#   BACKEND_DISPATCH_TOKEN - fine-grained personal access token with
+#                            "Contents: Read and write" on ahmed-ghazy/potatoBackend
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  trigger:
+    name: Ask backend repo to deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send repository_dispatch
+        env:
+          GH_TOKEN: ${{ secrets.BACKEND_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Missing repository secret BACKEND_DISPATCH_TOKEN"
+            exit 1
+          fi
+          gh api repos/ahmed-ghazy/potatoBackend/dispatches \
+            -f event_type=frontend-updated \
+            -f "client_payload[sha]=$GITHUB_SHA"

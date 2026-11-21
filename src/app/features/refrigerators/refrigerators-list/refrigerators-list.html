@@ -20,16 +20,47 @@
     </div>
     <div class="col-md-3">
       <div class="stat-card">
-        <div class="stat-card__label">إجمالى الشكاير</div>
+        <div class="stat-card__label">إجمالى الشكاير (وارد)</div>
         <div class="stat-card__value">{{ summary().totalSackCount | number | arNum }}</div>
         <div class="stat-card__icon">🛍️</div>
       </div>
     </div>
     <div class="col-md-3">
       <div class="stat-card">
-        <div class="stat-card__label">إجمالى الوزن</div>
+        <div class="stat-card__label">شكاير مباعة للتجار</div>
+        <div class="stat-card__value text-info">{{ summary().totalSoldSackCount | number | arNum }}</div>
+        <div class="stat-card__icon stat-card__icon--info">🚚</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-card__label">شكاير متبقية بالتلاجات</div>
+        <div class="stat-card__value text-success">{{ summary().totalRemainingSackCount | number | arNum }}</div>
+        <div class="stat-card__icon stat-card__icon--success">📦</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-card__label">إجمالى الوزن (وارد)</div>
         <div class="stat-card__value">{{ summary().totalWeight | number:'1.2-2' | arNum }} <small class="text-muted">كجم</small></div>
         <div class="stat-card__icon stat-card__icon--success">⚖️</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-card__label">وزن مباع للتجار</div>
+        <div class="stat-card__value text-info">{{ summary().totalSoldWeight | number:'1.2-2' | arNum }} <small class="text-muted">كجم</small></div>
+        <div class="stat-card__icon stat-card__icon--info">🚚</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="stat-card__label">وزن متبقى</div>
+        <div class="stat-card__value text-success">{{ summary().totalRemainingWeight | number:'1.2-2' | arNum }} <small class="text-muted">كجم</small></div>
+        <div class="stat-card__icon stat-card__icon--success">📦</div>
       </div>
     </div>
     <div class="col-md-3">
@@ -59,7 +90,9 @@
           <tr>
             <th>الاسم</th>
             <th>عناصر</th>
-            <th>إجمالى الشكاير</th>
+            <th>شكاير وارد</th>
+            <th>مباع للتجار</th>
+            <th>متبقى</th>
             <th>إجمالى الوزن</th>
             <th>إجمالى المصاريف</th>
             <th>ملاحظات</th>
@@ -71,6 +104,13 @@
             <td class="fw-semibold">{{ r.name }}</td>
             <td><span class="chip">{{ r.items.length | arNum }}</span></td>
             <td>{{ r.totalSackCount | number | arNum }}</td>
+            <td class="text-info">{{ r.soldSackCount | number | arNum }}</td>
+            <td>
+              <span class="chip" [class.chip--danger]="r.remainingSackCount < 0"
+                    [class.chip--success]="r.remainingSackCount > 0">
+                {{ r.remainingSackCount | number | arNum }}
+              </span>
+            </td>
             <td>{{ r.totalWeight | number:'1.2-2' | arNum }} <small class="text-muted">كجم</small></td>
             <td class="text-danger">{{ r.totalExpenses | egp }}</td>
             <td class="notes-cell text-start" [title]="r.notes ?? ''">
@@ -87,7 +127,7 @@
             </td>
           </tr>
           <tr *ngIf="refrigerators().length === 0 && !loading()">
-            <td colspan="7" class="empty-state py-5 text-center">
+            <td colspan="9" class="empty-state py-5 text-center">
               <div class="empty-state__icon">❄️</div>
               <div>{{ hasSearch() ? 'لا توجد نتائج مطابقة' : 'لا توجد تلاجات مسجَّلة بعد' }}</div>
             </td>

@@ -4,6 +4,7 @@ import { forkJoin } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { TraderTransactionsService } from '../trader-transactions.service';
 import { TradersService } from '../../traders/traders.service';
+import { RefrigeratorsService } from '../../refrigerators/refrigerators.service';
 import {
   AddTraderPaymentRequest,
   CreateTraderTransactionRequest,
@@ -12,6 +13,7 @@ import {
   TraderTransactionItemInput,
 } from '../../../shared/Models/trader-transactions/trader-transaction.models';
 import { Trader } from '../../../shared/Models/traders/trader.models';
+import { Refrigerator } from '../../../shared/Models/refrigerators/refrigerator.models';
 import { toFullImageUrl } from '../../../core/config/config';
 import { todayLocal, toDateInputValue } from '../../../shared/utils/date.utils';
 
@@ -37,11 +39,13 @@ interface InvoiceForm {
 
 function today(): string { return todayLocal(); }
 
-function emptyItem(): ItemRow {
+function emptyItem(refrigeratorId: number | null = null): ItemRow {
   return {
     id: null,
+    refrigeratorId,
     date: today(),
     description: '',
+    sackCount: 0,
     weight: 0,
     price: 0,
     hasTare: true,
@@ -72,6 +76,7 @@ export class TraderTransactionForm implements OnInit {
   private router = inject(Router);
   private service = inject(TraderTransactionsService);
   private tradersService = inject(TradersService);
+  private refrigeratorsService = inject(RefrigeratorsService);
   private toastr = inject(ToastrService);
 
   readonly imageUrl = toFullImageUrl;
@@ -88,6 +93,7 @@ export class TraderTransactionForm implements OnInit {
 
   form = signal<InvoiceForm>(emptyForm());
   traders = signal<Trader[]>([]);
+  refrigerators = signal<Refrigerator[]>([]);
   existingPayments = signal<TraderPayment[]>([]);
 
   // Items pagination (client-side over the form items array)
@@ -103,6 +109,8 @@ export class TraderTransactionForm implements OnInit {
   showNewPayment = signal<boolean>(false);
   paymentForm = signal<AddTraderPaymentRequest>(emptyPaymentForm());
   savingPayment = signal<boolean>(false);
+  // Payments added while creating a new invoice — staged locally, saved with the invoice.
+  pendingPayments = signal<AddTraderPaymentRequest[]>([]);
 
   lightboxSrc = signal<string | null>(null);
 
@@ -123,10 +131,13 @@ export class TraderTransactionForm implements OnInit {
     ? Math.round((this.itemNetWeight(i) / KG_PER_TON) * (i.commissionPerTon ?? 0) * 100) / 100
     : 0;
 
+  totalSackCount = computed(() => this.form().items.reduce((s, i) => s + (i.sackCount ?? 0), 0));
   totalNetWeight = computed(() => this.form().items.reduce((s, i) => s + this.itemNetWeight(i), 0));
   totalAmount = computed(() => this.form().items.reduce((s, i) => s + this.itemAmount(i), 0));
   totalCommission = computed(() => this.form().items.reduce((s, i) => s + this.itemCommission(i), 0));
-  totalPaid = computed(() => this.existingPayments().reduce((s, p) => s + (p.amount ?? 0), 0));
+  totalPaid = computed(() =>
+    this.existingPayments().reduce((s, p) => s + (p.amount ?? 0), 0)
+    + this.pendingPayments().reduce((s, p) => s + (p.amount ?? 0), 0));
   remaining = computed(() => Math.max(0, Math.round((this.totalAmount() - this.totalPaid()) * 100) / 100));
   isFullyPaid = computed(() => this.totalAmount() > 0 && this.totalPaid() >= this.totalAmount());
 
@@ -134,6 +145,7 @@ export class TraderTransactionForm implements OnInit {
 
   ngOnInit(): void {
     this.loadTraders();
+    this.loadRefrigerators();
 
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam === null) {
@@ -181,8 +193,10 @@ export class TraderTransactionForm implements OnInit {
       items: t.items.length > 0
         ? t.items.map(i => ({
             id: i.id,
+            refrigeratorId: i.refrigeratorId ?? null,
             date: toDateInputValue(i.date),
             description: i.description ?? '',
+            sackCount: i.sackCount ?? 0,
             weight: i.weight,
             price: i.price,
             hasTare: i.hasTare,
@@ -195,12 +209,23 @@ export class TraderTransactionForm implements OnInit {
         : [emptyItem()],
     });
     this.existingPayments.set(t.payments ?? []);
+    this.pendingPayments.set([]);
     this.showNewPayment.set(false);
     this.itemsPage.set(1);
   }
 
   private loadTraders(): void {
     this.tradersService.getAll().subscribe(list => this.traders.set(list));
+  }
+
+  private loadRefrigerators(): void {
+    this.refrigeratorsService.getAll().subscribe(list => this.refrigerators.set(list));
+  }
+
+  /** Name of the refrigerator an item came out of — used in view mode. */
+  refrigeratorName(id: number | null | undefined): string | null {
+    if (!id) return null;
+    return this.refrigerators().find(r => r.id === id)?.name ?? null;
   }
 
   back(): void { this.router.navigate(['/features/trader-transactions']); }
@@ -226,16 +251,25 @@ export class TraderTransactionForm implements OnInit {
     this.form.update(f => ({ ...f, [key]: value }));
   }
 
-  updateItemField(absoluteIndex: number, key: 'date' | 'description' | 'weight' | 'price' | 'commissionPerTon', value: string | number | null): void {
+  updateItemField(absoluteIndex: number, key: 'date' | 'description' | 'sackCount' | 'weight' | 'price' | 'commissionPerTon', value: string | number | null): void {
     this.form.update(f => {
       const items = f.items.slice();
       const current = { ...items[absoluteIndex] };
       if (key === 'date') current.date = (value as string) ?? today();
       if (key === 'description') current.description = (value as string) ?? '';
+      if (key === 'sackCount') current.sackCount = value === '' || value === null ? 0 : Math.max(0, Math.trunc(+value));
       if (key === 'weight') current.weight = value === '' || value === null ? 0 : +value;
       if (key === 'price') current.price = value === '' || value === null ? 0 : +value;
       if (key === 'commissionPerTon') current.commissionPerTon = value === '' || value === null ? 0 : +value;
       items[absoluteIndex] = current;
+      return { ...f, items };
+    });
+  }
+
+  updateItemRefrigerator(absoluteIndex: number, refrigeratorId: number | null): void {
+    this.form.update(f => {
+      const items = f.items.slice();
+      items[absoluteIndex] = { ...items[absoluteIndex], refrigeratorId: refrigeratorId || null };
       return { ...f, items };
     });
   }
@@ -257,7 +291,12 @@ export class TraderTransactionForm implements OnInit {
   }
 
   addItem(): void {
-    this.form.update(f => ({ ...f, items: [...f.items, emptyItem()] }));
+    // Carry the previous row's refrigerator over — invoices are usually filled
+    // from the same refrigerator row after row.
+    this.form.update(f => {
+      const last = f.items[f.items.length - 1];
+      return { ...f, items: [...f.items, emptyItem(last?.refrigeratorId ?? null)] };
+    });
     // Jump to last page so the user sees the new row
     this.itemsPage.set(this.itemsTotalPages());
   }
@@ -294,19 +333,29 @@ export class TraderTransactionForm implements OnInit {
 
     this.saving.set(true);
     const id = this.invoiceId();
+    const stagedPayments = id === null ? this.pendingPayments() : [];
     const payload: CreateTraderTransactionRequest = {
       traderId: f.traderId,
       notes: f.notes,
       items: f.items.map(i => ({
         id: i.id ?? null,
+        refrigeratorId: i.refrigeratorId ?? null,
         date: i.date,
         description: i.description?.toString().trim() || null,
+        sackCount: i.sackCount,
         weight: i.weight,
         price: i.price,
         hasTare: i.hasTare,
         hasCommission: i.hasCommission,
         commissionPerTon: i.commissionPerTon,
       })),
+      ...(stagedPayments.length > 0 && {
+        payments: stagedPayments.map(p => ({
+          date: p.date,
+          amount: p.amount,
+          notes: p.notes ?? null,
+        })),
+      }),
     };
 
     const obs = id !== null
@@ -410,11 +459,16 @@ export class TraderTransactionForm implements OnInit {
     this.paymentForm.update(p => ({ ...p, [key]: value }));
   }
   saveNewPayment(): void {
-    const id = this.invoiceId();
-    if (id === null) return;
     const p = this.paymentForm();
     if (!p.amount || p.amount <= 0) {
       this.toastr.warning('من فضلك أدخل مبلغ الدفعة');
+      return;
+    }
+    // New invoice (no id yet): stage the payment locally, it'll be saved with the invoice.
+    const id = this.invoiceId();
+    if (id === null) {
+      this.pendingPayments.update(list => [{ ...p }, ...list]);
+      this.cancelNewPayment();
       return;
     }
     this.savingPayment.set(true);
@@ -430,6 +484,9 @@ export class TraderTransactionForm implements OnInit {
         this.toastr.error(err?.error?.message ?? 'فشل إضافة الدفعة');
       },
     });
+  }
+  removePendingPayment(index: number): void {
+    this.pendingPayments.update(list => list.filter((_, i) => i !== index));
   }
   deletePaymentRow(payment: TraderPayment): void {
     const id = this.invoiceId();

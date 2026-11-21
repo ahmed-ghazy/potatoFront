@@ -18,7 +18,7 @@ type Mode = 'new' | 'view' | 'edit';
 function today(): string { return todayLocal(); }
 
 function emptyItemInput(): RefrigeratorItemInput {
-  return { date: today(), sackCount: 0, weight: 0, description: '' };
+  return { date: today(), sackCount: 0, weight: 0, description: '', ownerName: '' };
 }
 function emptyExpenseInput(): RefrigeratorExpenseInput {
   return { date: today(), amount: 0, description: '', notes: '' };
@@ -70,6 +70,9 @@ export class RefrigeratorForm implements OnInit {
   lightboxSrc = signal<string | null>(null);
   uploadingItemId = signal<number | null>(null);
 
+  // Receipt image (on the refrigerator itself)
+  uploadingReceipt = signal<boolean>(false);
+
   // Derived
   isView = computed(() => this.mode() === 'view');
   isEdit = computed(() => this.mode() === 'edit');
@@ -79,6 +82,38 @@ export class RefrigeratorForm implements OnInit {
   totalSackCount = computed(() => this.items().reduce((s, i) => s + (i.sackCount ?? 0), 0));
   totalWeight = computed(() => Math.round(this.items().reduce((s, i) => s + (i.weight ?? 0), 0) * 100) / 100);
   totalExpenses = computed(() => Math.round(this.expenses().reduce((s, e) => s + (e.amount ?? 0), 0) * 100) / 100);
+
+  // Sold out of this refrigerator through trader invoices — comes from the server.
+  soldSackCount = computed(() => this.loaded()?.soldSackCount ?? 0);
+  soldWeight = computed(() => this.loaded()?.soldWeight ?? 0);
+  remainingSackCount = computed(() => this.totalSackCount() - this.soldSackCount());
+  remainingWeight = computed(() => Math.round((this.totalWeight() - this.soldWeight()) * 100) / 100);
+
+  /** Unique owner names from this refrigerator's items — used for datalist autocomplete. */
+  ownerSuggestions = computed(() => {
+    const set = new Set<string>();
+    for (const it of this.items()) {
+      const name = (it.ownerName ?? '').trim();
+      if (name) set.add(name);
+    }
+    return Array.from(set).sort();
+  });
+
+  /** Items grouped by owner — used by the owner summary table. */
+  ownerSummary = computed(() => {
+    const map = new Map<string, { owner: string; itemCount: number; sackCount: number; weight: number }>();
+    for (const it of this.items()) {
+      const key = (it.ownerName ?? '').trim() || '(غير محدد)';
+      const row = map.get(key) ?? { owner: key, itemCount: 0, sackCount: 0, weight: 0 };
+      row.itemCount++;
+      row.sackCount += it.sackCount ?? 0;
+      row.weight += it.weight ?? 0;
+      map.set(key, row);
+    }
+    return Array.from(map.values())
+      .map(r => ({ ...r, weight: Math.round(r.weight * 100) / 100 }))
+      .sort((a, b) => b.weight - a.weight);
+  });
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
@@ -167,6 +202,7 @@ export class RefrigeratorForm implements OnInit {
       sackCount: i.sackCount,
       weight: i.weight,
       description: i.description ?? '',
+      ownerName: i.ownerName ?? '',
     });
     this.editingItemId.set(i.id);
     this.showNewItem.set(true);
@@ -226,6 +262,44 @@ export class RefrigeratorForm implements OnInit {
         this.confirmDeleteItemId.set(null);
         this.toastr.error(err?.error?.message ?? 'فشل الحذف');
       },
+    });
+  }
+
+  // ===== Receipt image (on the refrigerator) =====
+  onReceiptFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    input.value = '';
+    if (!file) return;
+    const rid = this.refrigeratorId();
+    if (rid === null) return;
+
+    this.uploadingReceipt.set(true);
+    this.service.uploadReceiptImage(rid, file).subscribe({
+      next: saved => {
+        this.uploadingReceipt.set(false);
+        this.loaded.set(saved);
+        this.toastr.success('تم رفع وصل الاستلام');
+      },
+      error: err => {
+        this.uploadingReceipt.set(false);
+        const firstFieldError = err?.error?.errors ? Object.values(err.error.errors)[0] : null;
+        const msg = err?.error?.message ?? (Array.isArray(firstFieldError) ? firstFieldError[0] : 'فشل رفع الصورة');
+        this.toastr.error(msg);
+      },
+    });
+  }
+
+  removeReceiptImage(): void {
+    const rid = this.refrigeratorId();
+    if (rid === null) return;
+    this.service.deleteReceiptImage(rid).subscribe({
+      next: () => {
+        const cur = this.loaded();
+        if (cur) this.loaded.set({ ...cur, receiptImagePath: null });
+        this.toastr.success('تم حذف وصل الاستلام');
+      },
+      error: err => this.toastr.error(err?.error?.message ?? 'فشل حذف الصورة'),
     });
   }
 

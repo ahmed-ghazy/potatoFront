@@ -20,7 +20,10 @@ export class RefrigeratorsList implements OnInit {
   loading = signal<boolean>(false);
   search = signal<string>('');
 
-  summary = signal<RefrigeratorsSummary>({ count: 0, totalSackCount: 0, totalWeight: 0, totalExpenses: 0 });
+  summary = signal<RefrigeratorsSummary>({
+    count: 0, totalSackCount: 0, totalWeight: 0, totalExpenses: 0,
+    totalSoldSackCount: 0, totalRemainingSackCount: 0, totalSoldWeight: 0, totalRemainingWeight: 0,
+  });
 
   deleteId = signal<number | null>(null);
 

@@ -187,3 +187,90 @@
 
 .spin { animation: spin 0.8s linear infinite; display: inline-block; }
 @keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+/* ===== Receipt image card ===== */
+.receipt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.receipt-card__img {
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: 10px;
+  object-fit: contain;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  cursor: zoom-in;
+}
+.receipt-card__actions {
+  display: flex;
+  gap: 8px;
+}
+.receipt-card__upload {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  width: 100%;
+  border: 2px dashed var(--border-strong, #c5c7cf);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.receipt-card__upload:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-soft-text);
+}
+.receipt-card__upload i {
+  font-size: 1.8rem;
+  color: var(--primary);
+}
+.receipt-card__upload strong { font-weight: 600; }
+
+/* ===== Owners summary panel (right column, compact) ===== */
+.owners-panel {
+  margin-bottom: 14px;
+}
+.owners-panel__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.6fr);
+  gap: 6px;
+  align-items: center;
+  padding: 8px 4px;
+  border-bottom: 1px dashed var(--border-color, #e2e8f0);
+  font-size: 0.86rem;
+  text-align: center;
+}
+.owners-panel__row:last-of-type { border-bottom: 0; }
+.owners-panel__row--head {
+  color: var(--text-secondary, #64748b);
+  font-weight: 600;
+  font-size: 0.78rem;
+  padding-block: 6px;
+  background: var(--bg-subtle, #f1f5f9);
+  border-radius: 6px;
+  margin-block-end: 4px;
+}
+.owners-panel__row--total {
+  font-weight: 700;
+  color: var(--text-primary, #1e293b);
+  border-top: 1.5px solid var(--border-strong, #cbd5e1);
+  border-bottom: 0;
+  margin-block-start: 4px;
+}
+.owners-panel__name {
+  text-align: start;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.owners-panel__pct {
+  color: var(--primary, #2563eb);
+  font-weight: 700;
+}

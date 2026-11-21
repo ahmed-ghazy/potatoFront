@@ -1,7 +1,10 @@
 export interface TraderTransactionItem {
   id: number;
+  /** التلاجة اللى العنصر ده خرج منها — اختيارى. */
+  refrigeratorId: number | null;
   date: string;
   description: string | null;
+  sackCount: number;
   weight: number;
   price: number;
   imagePath: string | null;
@@ -31,6 +34,7 @@ export interface TraderTransaction {
   items: TraderTransactionItem[];
   payments: TraderPayment[];
 
+  totalSackCount: number;
   totalWeight: number;
   totalNetWeight: number;
   totalAmount: number;
@@ -47,8 +51,10 @@ export interface TraderTransaction {
 
 export interface TraderTransactionItemInput {
   id?: number | null;
+  refrigeratorId: number | null;
   date: string;
   description: string | null;
+  sackCount: number;
   weight: number;
   price: number;
   hasTare: boolean;
@@ -56,10 +62,18 @@ export interface TraderTransactionItemInput {
   commissionPerTon: number;
 }
 
+export interface TraderPaymentInput {
+  date: string;
+  amount: number;
+  notes: string | null;
+}
+
 export interface CreateTraderTransactionRequest {
   traderId: number;
   notes?: string | null;
   items: TraderTransactionItemInput[];
+  /** Payments staged on the new-invoice form; saved together with the invoice. */
+  payments?: TraderPaymentInput[];
 }
 
 export interface UpdateTraderTransactionRequest extends CreateTraderTransactionRequest {

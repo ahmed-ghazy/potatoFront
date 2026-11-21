@@ -73,6 +73,46 @@
         </ng-template>
       </section>
 
+      <!-- Receipt image (only shown for existing refrigerators) -->
+      <section class="form-section" *ngIf="!isNew()">
+        <header class="form-section__header">
+          <i class="bi bi-receipt"></i>
+          <span>وصل الاستلام</span>
+        </header>
+
+        <div class="receipt-card">
+          <ng-container *ngIf="loaded()?.receiptImagePath as path; else noReceipt">
+            <img [src]="imageUrl(path)" alt="وصل الاستلام"
+                 class="receipt-card__img" (click)="openLightbox(imageUrl(path))" />
+            <div class="receipt-card__actions">
+              <label class="btn btn-sm btn-secondary" title="استبدال الصورة">
+                <i class="bi bi-arrow-repeat"></i> استبدال
+                <input type="file" accept="image/*" hidden
+                       [disabled]="uploadingReceipt()"
+                       (change)="onReceiptFileSelected($event)" />
+              </label>
+              <button type="button" class="btn btn-sm btn-outline-danger"
+                      [disabled]="uploadingReceipt()" (click)="removeReceiptImage()">
+                <i class="bi bi-trash"></i> حذف
+              </button>
+            </div>
+          </ng-container>
+          <ng-template #noReceipt>
+            <label class="receipt-card__upload">
+              <i *ngIf="!uploadingReceipt(); else loadingReceipt" class="bi bi-cloud-arrow-up"></i>
+              <ng-template #loadingReceipt><i class="bi bi-arrow-clockwise spin"></i></ng-template>
+              <div>
+                <strong>{{ uploadingReceipt() ? 'جارٍ الرفع...' : 'اضغط لرفع صورة وصل الاستلام' }}</strong>
+                <small class="text-muted d-block">JPEG, PNG, WEBP, GIF — حد أقصى 5 ميجا</small>
+              </div>
+              <input type="file" accept="image/*" hidden
+                     [disabled]="uploadingReceipt()"
+                     (change)="onReceiptFileSelected($event)" />
+            </label>
+          </ng-template>
+        </div>
+      </section>
+
       <!-- Items (only shown for existing refrigerators) -->
       <section class="form-section" *ngIf="!isNew()">
         <header class="form-section__header">
@@ -85,11 +125,22 @@
 
         <div class="entry-form" *ngIf="showNewItem()">
           <div class="row g-2 align-items-end">
-            <div class="col-md-3">
+            <div class="col-md-2">
               <label class="form-label small">التاريخ</label>
               <input type="date" class="form-control form-control-sm"
                      [ngModel]="itemForm().date"
                      (ngModelChange)="updateItemField('date', $event)" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small">صاحب العنصر</label>
+              <input type="text" class="form-control form-control-sm"
+                     list="owner-suggestions"
+                     placeholder="مثال: محمد ومحمود"
+                     [ngModel]="itemForm().ownerName ?? ''"
+                     (ngModelChange)="updateItemField('ownerName', $event)" />
+              <datalist id="owner-suggestions">
+                <option *ngFor="let o of ownerSuggestions()" [value]="o"></option>
+              </datalist>
             </div>
             <div class="col-md-2">
               <label class="form-label small">عدد الشكاير</label>
@@ -103,14 +154,14 @@
                      [ngModel]="itemForm().weight"
                      (ngModelChange)="updateItemField('weight', +$event)" />
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
               <label class="form-label small">وصف</label>
               <input type="text" class="form-control form-control-sm"
                      placeholder="اختيارى"
                      [ngModel]="itemForm().description ?? ''"
                      (ngModelChange)="updateItemField('description', $event)" />
             </div>
-            <div class="col-md-2 d-flex gap-1">
+            <div class="col-md-1 d-flex gap-1">
               <button type="button" class="btn btn-sm btn-success" [disabled]="savingItem()" (click)="saveItem()">
                 <i class="bi bi-check-lg"></i>
               </button>
@@ -128,6 +179,7 @@
                 <tr>
                   <th>صورة</th>
                   <th>التاريخ</th>
+                  <th>صاحب العنصر</th>
                   <th>عدد الشكاير</th>
                   <th>الوزن (كجم)</th>
                   <th class="text-start">وصف</th>
@@ -161,6 +213,10 @@
                     </div>
                   </td>
                   <td>{{ i.date | date:'dd-MM-yyyy' | arNum }}</td>
+                  <td class="fw-semibold">
+                    <span *ngIf="i.ownerName">{{ i.ownerName }}</span>
+                    <span *ngIf="!i.ownerName" class="text-muted">—</span>
+                  </td>
                   <td>{{ i.sackCount | number | arNum }}</td>
                   <td>{{ i.weight | number:'1.2-2' | arNum }}</td>
                   <td class="text-start">{{ i.description || '—' }}</td>
@@ -174,12 +230,12 @@
                   </td>
                 </tr>
                 <tr *ngIf="items().length === 0">
-                  <td colspan="6" class="text-muted py-3">لا توجد عناصر</td>
+                  <td colspan="7" class="text-muted py-3">لا توجد عناصر</td>
                 </tr>
               </tbody>
               <tfoot *ngIf="items().length > 0">
                 <tr class="totals-row">
-                  <td colspan="2" class="fw-semibold">الإجمالى</td>
+                  <td colspan="3" class="fw-semibold">الإجمالى</td>
                   <td><strong>{{ totalSackCount() | number | arNum }}</strong></td>
                   <td><strong>{{ totalWeight() | number:'1.2-2' | arNum }} كجم</strong></td>
                   <td colspan="2"></td>
@@ -287,6 +343,37 @@
 
     <!-- Right summary panel -->
     <div class="col-lg-4">
+      <!-- Owners summary (compact, above the main refrigerator summary) -->
+      <aside class="summary-panel owners-panel" *ngIf="ownerSummary().length > 0">
+        <header class="summary-panel__header">
+          <i class="bi bi-people"></i>
+          <span>ملخص الأصحاب <span class="form-section__hint">({{ ownerSummary().length | arNum }})</span></span>
+        </header>
+
+        <div class="owners-panel__row owners-panel__row--head">
+          <span>الصاحب</span>
+          <span>شكاير</span>
+          <span>وزن</span>
+          <span>%</span>
+        </div>
+
+        <div *ngFor="let o of ownerSummary()" class="owners-panel__row">
+          <span class="owners-panel__name" [title]="o.owner">{{ o.owner }}</span>
+          <span>{{ o.sackCount | number | arNum }}</span>
+          <span><strong>{{ o.weight | number:'1.0-0' | arNum }}</strong></span>
+          <span class="owners-panel__pct">
+            {{ (totalWeight() > 0 ? (o.weight / totalWeight() * 100) : 0) | number:'1.0-0' | arNum }}%
+          </span>
+        </div>
+
+        <div class="owners-panel__row owners-panel__row--total">
+          <span>الإجمالى</span>
+          <span>{{ totalSackCount() | number | arNum }}</span>
+          <span><strong>{{ totalWeight() | number:'1.0-0' | arNum }}</strong></span>
+          <span>—</span>
+        </div>
+      </aside>
+
       <aside class="summary-panel">
         <header class="summary-panel__header">
           <i class="bi bi-clipboard-data"></i>
@@ -298,13 +385,38 @@
           <strong class="summary-panel__value">{{ items().length | arNum }}</strong>
         </div>
         <div class="summary-panel__row">
-          <span class="summary-panel__label">إجمالى الشكاير</span>
+          <span class="summary-panel__label">إجمالى الشكاير (وارد)</span>
           <strong class="summary-panel__value">{{ totalSackCount() | number | arNum }}</strong>
+        </div>
+        <div class="summary-panel__row">
+          <span class="summary-panel__label">مباع للتجار</span>
+          <strong class="summary-panel__value text-info">{{ soldSackCount() | number | arNum }}</strong>
+        </div>
+        <div class="summary-panel__row">
+          <span class="summary-panel__label">متبقى بالتلاجة</span>
+          <strong class="summary-panel__value"
+                  [class.text-success]="remainingSackCount() > 0"
+                  [class.text-danger]="remainingSackCount() < 0">
+            {{ remainingSackCount() | number | arNum }}
+          </strong>
         </div>
 
         <div class="summary-panel__amount summary-panel__amount--weight">
           <span class="summary-panel__amount-label">إجمالى الوزن</span>
           <span class="summary-panel__amount-value">{{ totalWeight() | number:'1.2-2' | arNum }} <small>كجم</small></span>
+        </div>
+
+        <div class="summary-panel__row">
+          <span class="summary-panel__label">وزن مباع</span>
+          <strong class="summary-panel__value text-info">{{ soldWeight() | number:'1.2-2' | arNum }} كجم</strong>
+        </div>
+        <div class="summary-panel__row">
+          <span class="summary-panel__label">وزن متبقى</span>
+          <strong class="summary-panel__value"
+                  [class.text-success]="remainingWeight() > 0"
+                  [class.text-danger]="remainingWeight() < 0">
+            {{ remainingWeight() | number:'1.2-2' | arNum }} كجم
+          </strong>
         </div>
 
         <div class="summary-panel__amount summary-panel__amount--expenses">

@@ -107,7 +107,9 @@
             <div class="items-table__head">
               <div class="items-table__cell items-table__cell--img">صورة</div>
               <div class="items-table__cell items-table__cell--date">التاريخ</div>
+              <div class="items-table__cell items-table__cell--fridge" title="التلاجة اللى العنصر خرج منها">التلاجة</div>
               <div class="items-table__cell items-table__cell--desc">الوصف</div>
+              <div class="items-table__cell items-table__cell--num" title="عدد الشكاير">العدد</div>
               <div class="items-table__cell items-table__cell--num">الوزن</div>
               <div class="items-table__cell items-table__cell--num">السعر</div>
               <div class="items-table__cell items-table__cell--tare" title="عيار: يخصم 3.5%">عيار</div>
@@ -168,6 +170,33 @@
                   <ng-template #dateView><span>{{ item.date | date:'dd-MM-yyyy' | arNum }}</span></ng-template>
                 </div>
 
+                <!-- Refrigerator the quantity came out of -->
+                <div class="items-table__cell items-table__cell--fridge" data-label="التلاجة">
+                  <ng-select *ngIf="isEditable(); else fridgeView"
+                             class="fridge-select"
+                             [items]="refrigerators()"
+                             bindLabel="name"
+                             bindValue="id"
+                             placeholder="بدون"
+                             notFoundText="لا توجد تلاجات"
+                             [clearable]="true"
+                             [ngModel]="item.refrigeratorId"
+                             (ngModelChange)="updateItemRefrigerator(absIndex, $event)">
+                    <ng-template ng-option-tmp let-r="item">
+                      <div class="fw-semibold">{{ r.name }}</div>
+                      <small class="text-muted">
+                        متبقى {{ r.remainingSackCount | number | arNum }} شيكارة
+                        من {{ r.totalSackCount | number | arNum }}
+                      </small>
+                    </ng-template>
+                  </ng-select>
+                  <ng-template #fridgeView>
+                    <span *ngIf="refrigeratorName(item.refrigeratorId) as name; else noFridge"
+                          class="fridge-chip">❄️ {{ name }}</span>
+                    <ng-template #noFridge><span class="text-muted">—</span></ng-template>
+                  </ng-template>
+                </div>
+
                 <!-- Description -->
                 <div class="items-table__cell items-table__cell--desc">
                   <input *ngIf="isEditable(); else descView"
@@ -178,6 +207,16 @@
                   <ng-template #descView>
                     <span>{{ item.description || '—' }}</span>
                   </ng-template>
+                </div>
+
+                <!-- Sack count -->
+                <div class="items-table__cell items-table__cell--num">
+                  <input *ngIf="isEditable(); else sackView"
+                         type="number" min="0" step="1" class="form-control form-control-sm text-center"
+                         placeholder="العدد"
+                         [ngModel]="item.sackCount"
+                         (ngModelChange)="updateItemField(absIndex, 'sackCount', $event)" />
+                  <ng-template #sackView><span>{{ item.sackCount | number | arNum }}</span></ng-template>
                 </div>
 
                 <!-- Weight -->
@@ -288,6 +327,7 @@
               </div>
 
               <div class="items-table__totals">
+                <span>العدد <strong>{{ totalSackCount() | number | arNum }}</strong></span>
                 <span>وزن صافى <strong>{{ totalNetWeight() | number:'1.2-2' | arNum }}</strong> كجم</span>
                 <span class="items-table__totals-commission">عمولة: <strong>{{ totalCommission() | egp }}</strong></span>
                 <span class="items-table__totals-amount">{{ totalAmount() | egp }}</span>
@@ -297,10 +337,11 @@
         </section>
 
         <!-- Payments -->
-        <section class="form-section" *ngIf="!isNew()">
+        <section class="form-section">
           <header class="form-section__header">
             <i class="bi bi-cash-coin"></i>
             <span>الدفعات من التاجر</span>
+            <span class="form-section__hint" *ngIf="isNew()">هتتحفظ مع الفاتورة</span>
             <button type="button" *ngIf="isEditable() && !showNewPayment()"
                     class="btn btn-sm btn-success ms-auto" (click)="openNewPayment()">
               <i class="bi bi-plus-lg"></i> إضافة دفعة
@@ -342,6 +383,16 @@
           </div>
 
           <div class="payments-list">
+            <!-- Staged payments on a new invoice (not saved yet) -->
+            <div class="payments-list__row" *ngFor="let p of pendingPayments(); let i = index">
+              <div class="payments-list__date"><i class="bi bi-calendar3"></i> {{ p.date | date:'dd-MM-yyyy' | arNum }}</div>
+              <div class="payments-list__notes" [title]="p.notes ?? ''">{{ p.notes || '—' }}</div>
+              <div class="payments-list__amount">{{ p.amount | egp }}</div>
+              <button *ngIf="isEditable()" type="button" class="btn btn-sm btn-link text-danger"
+                      (click)="removePendingPayment(i)" title="حذف الدفعة">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
             <div class="payments-list__row" *ngFor="let p of existingPayments()">
               <div class="payments-list__date"><i class="bi bi-calendar3"></i> {{ p.date | date:'dd-MM-yyyy' | arNum }}</div>
               <div class="payments-list__notes" [title]="p.notes ?? ''">{{ p.notes || '—' }}</div>
@@ -351,7 +402,8 @@
                 <i class="bi bi-trash"></i>
               </button>
             </div>
-            <div class="payments-list__empty" *ngIf="existingPayments().length === 0 && !showNewPayment()">
+            <div class="payments-list__empty"
+                 *ngIf="existingPayments().length === 0 && pendingPayments().length === 0 && !showNewPayment()">
               <i class="bi bi-inbox"></i> لا توجد دفعات بعد
             </div>
           </div>
@@ -394,6 +446,10 @@
           <strong class="summary-panel__value">{{ form().items.length | arNum }}</strong>
         </div>
         <div class="summary-panel__row">
+          <span class="summary-panel__label">إجمالى العدد</span>
+          <strong class="summary-panel__value">{{ totalSackCount() | number | arNum }}</strong>
+        </div>
+        <div class="summary-panel__row">
           <span class="summary-panel__label">الوزن الصافى</span>
           <strong class="summary-panel__value">
             {{ totalNetWeight() | number:'1.2-2' | arNum }}
@@ -411,17 +467,17 @@
           <span class="summary-panel__commission-value">{{ totalCommission() | egp }}</span>
         </div>
 
-        <div class="summary-panel__row" *ngIf="!isNew()">
+        <div class="summary-panel__row" *ngIf="!isNew() || totalPaid() > 0">
           <span class="summary-panel__label">المسدَّد</span>
           <strong class="summary-panel__value text-success">{{ totalPaid() | egp }}</strong>
         </div>
-        <div class="summary-panel__row" *ngIf="!isNew()">
+        <div class="summary-panel__row" *ngIf="!isNew() || totalPaid() > 0">
           <span class="summary-panel__label">المتبقى</span>
           <strong class="summary-panel__value" [class.text-danger]="remaining() > 0"
                   [class.text-success]="isFullyPaid()">{{ remaining() | egp }}</strong>
         </div>
 
-        <div class="summary-panel__paid-chip" *ngIf="!isNew()"
+        <div class="summary-panel__paid-chip" *ngIf="!isNew() || totalPaid() > 0"
              [class.summary-panel__paid-chip--on]="isFullyPaid()">
           <i class="bi" [class.bi-check-circle-fill]="isFullyPaid()" [class.bi-clock-history]="!isFullyPaid()"></i>
           {{ isFullyPaid() ? 'مسدَّد بالكامل' : 'فيه متبقى' }}

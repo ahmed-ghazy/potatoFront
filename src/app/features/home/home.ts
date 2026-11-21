@@ -30,7 +30,10 @@ export class Home implements OnInit {
   farmersSummary = signal<FarmerTransactionsSummary>({ total: 0, paid: 0, remaining: 0, count: 0, totalWeight: 0, totalNetWeight: 0 });
   tradersSummary = signal<TraderTransactionsSummary>({ total: 0, paid: 0, remaining: 0, totalCommission: 0, count: 0, totalWeight: 0, totalNetWeight: 0 });
   expensesSummary = signal<ExpensesSummary>({ total: 0, count: 0 });
-  refrigeratorsSummary = signal<RefrigeratorsSummary>({ count: 0, totalSackCount: 0, totalWeight: 0, totalExpenses: 0 });
+  refrigeratorsSummary = signal<RefrigeratorsSummary>({
+    count: 0, totalSackCount: 0, totalWeight: 0, totalExpenses: 0,
+    totalSoldSackCount: 0, totalRemainingSackCount: 0, totalSoldWeight: 0, totalRemainingWeight: 0,
+  });
   personalAccountsSummary = signal<PersonalAccountsSummary>({ accountsCount: 0, totalGiven: 0, totalReceived: 0, netBalance: 0 });
 
   // Net profit = trader sales + commission - farmer purchases - general expenses - refrigerator expenses
